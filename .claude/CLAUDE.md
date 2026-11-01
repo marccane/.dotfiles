@@ -23,7 +23,7 @@ The Bash tool runs **zsh** with the user's aliases and functions loaded: about 4
 **Changed behaviour**
 - `file='file -L'` follows symlinks.
 - `objdump='objdump -M intel'`: for ARM use `arm-none-eabi-objdump` or `command objdump`.
-- `dd='dd status=progress'` prints progress to stderr.
+- `dd='dd status=progress'` prints progress to stderr. `shred='shred -n1 --remove=wipe'` also deletes the file.
 - A `git` function makes `git clone` always add `--recursive`. `history=omz_history`.
 - Short names that are commands:
   - `_='sudo '` — never use.
