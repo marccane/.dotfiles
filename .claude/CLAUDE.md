@@ -3,3 +3,45 @@
 ## Linux Commands
 
 Never execute commands with `sudo`. If a command requires elevated privileges, tell the user the exact command to run and let them execute it themselves.
+
+## Git
+
+Commit finished work automatically, on the default branch, without asking first and without opening a feature branch. Match the repository's existing commit message style.
+
+Do not push. Pushing stays an explicit request, so there is a review point before anything reaches a remote. Individual projects may override this and ask for pushing to be automatic too; that belongs in the project's own instructions.
+
+This applies to work that is complete and verified. Nothing half-finished gets committed, and what was committed is always reported.
+
+## Shell aliases and zsh quirks
+
+The Bash tool runs **zsh** with the user's aliases and functions loaded: about 400 aliases from `~/.aliases` and the oh-my-zsh git plugin. Bypass any alias with `command X` or `\X`. Audited on this machine 2026-11-02.
+
+**Commands that hang.** They prompt for a y/n answer. With no TTY they block until the timeout.
+- `mv='mv -i'` and `cp='cp -i'` prompt before overwriting. Use `command mv -f` / `command cp -f`.
+- `rm='rm -I'` prompts when removing more than 3 files or removing recursively. Use `command rm`.
+
+**Changed behaviour**
+- `file='file -L'` follows symlinks.
+- `objdump='objdump -M intel'`: for ARM use `arm-none-eabi-objdump` or `command objdump`.
+- `dd='dd status=progress'` prints progress to stderr.
+- A `git` function makes `git clone` always add `--recursive`. `history=omz_history`.
+- Short names that are commands:
+  - `_='sudo '` — never use.
+  - `please=sudo`, `c=cat`, `g=git`, `py=python`, `sl=ls`, `rd=rmdir`, `code=codium`.
+  - `1`..`9` run `cd -N`, and `-` runs `cd -`.
+  - `autocd` is on: a bare directory name typed as a command cds into it.
+
+**Aliases that push or destroy.** Never run these without an explicit request.
+- Push: `gp`, `ggpush`, `gpf`, `gpf!`, `gpsup`, `gpoat`, `dfp`.
+- Destructive: `gpristine`, `gwipe`, `grhh`, `groh`, `gbgD`, `gclean`, `gwip`/`gunwip`.
+
+**Git repo that `git rev-parse` can't see.** A bare repo with work tree `$HOME`. Check it before saying a file "isn't in git". Run `ls-files` from `$HOME`, because it only lists files under cwd.
+- `dotfiles` = `/usr/bin/git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME` (branch `master` on this machine).
+  - It tracks `~/.aliases`, `~/.zshrc`, and this file.
+  - The user often has their own uncommitted hunks there; commit only your own.
+
+**zsh quirks**
+- `NOMATCH` is on, so an unmatched glob is an error ("no matches found"). `nobareglobqual` is set, so `*(N)` doesn't work. Use `setopt nullglob` or quote the pattern.
+- Globs don't expand in scalar assignments: `R=dir/*.a` stays literal. Unquoted `$var` isn't word-split; use `${=var}`.
+- Python resolves to pyenv shims; `~/.python-version` = system.
+- Claude Code itself (not the user's aliases) wraps `grep` as ugrep with `--ignore-files -I`. In recursive searches this skips `.gitignore`d files and binary files. Use `command grep` for `.a`/`.bin` files or ignored dirs. It also wraps `find` (bfs) and `pkill`.
