@@ -12,6 +12,13 @@ Do not push. Pushing stays an explicit request, so there is a review point befor
 
 This applies to work that is complete and verified. Nothing half-finished gets committed, and what was committed is always reported.
 
+## Session notes
+
+Put small standalone markdown write-ups from a session in `~/txts/ai_mds/`. These are notes worth keeping, such as how something was fixed, how a setup works, or a recipe. Not the scratchpad, and not a file inside an unrelated repo.
+- Match the existing notes there: English, a `# Title`, short sections, commands in code blocks, a descriptive snake_case filename.
+- This is for short context/session notes only. Documentation that belongs to a project goes in that project.
+- Don't commit them. The user commits and pushes `~/txts` in bulk with `pushTxts`.
+
 ## Shell aliases and zsh quirks
 
 The Bash tool runs **zsh** with the user's aliases and functions loaded: about 400 aliases from `~/.aliases` and the oh-my-zsh git plugin. Bypass any alias with `command X` or `\X`. Audited 2026-10-28.
