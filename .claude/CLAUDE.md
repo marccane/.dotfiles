@@ -30,8 +30,8 @@ The Bash tool runs **zsh** with the user's aliases and functions loaded: about 4
 **Changed behaviour**
 - `make=~/.scripts/make`.
   - It runs the real make only when there's a Makefile in cwd or when given `-C`/`-f`.
-  - Otherwise it walks up to a known project (PlatformIO, `~/projects/stm32h5` CMake, `~/aio/EVB_Firmware`) and builds that.
-  - `make flash` flashes hardware: on the EVB that's nrfjprog `--chiperase`. Never run `make flash` or `make monitor` unasked.
+  - Otherwise it walks up to a known project (PlatformIO, `~/projects/stm32h5` CMake, `~/aio/DW3_QM33_SDK_Firmware` for the Type2AB EVB and LEAPS) and builds that.
+  - `make flash` and `make ota` write firmware to hardware: `flash` by wire (on the EVB/LEAPS a chip erase, which also clears the UWB calibration), `ota` over BLE. Never run `make flash`, `make ota` or `make monitor` unasked. `make scan` and `make help` are safe.
   - Use `command make` for plain make.
 - `pio='~/.platformio/penv/bin/pio '`: the trailing space means the next word is alias-expanded too.
 - `file='file -L'` follows symlinks.
