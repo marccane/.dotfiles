@@ -19,6 +19,17 @@ Put small standalone markdown write-ups from a session in `~/txts/ai_mds/`. Thes
 - This is for short context/session notes only. Documentation that belongs to a project goes in that project.
 - Don't commit them. The user commits and pushes `~/txts` in bulk with `pushTxts`.
 
+## Markdown
+
+The user reads Markdown in Okular, which renders it with the discount library. Discount is stricter than GitHub, so in every Markdown file you write:
+
+- Leave a blank line before a list, unless it comes right after a heading. A list straight after a paragraph or a bold label line (`**Problems**`) is joined into that paragraph as plain text, with no line breaks between the points.
+- Leave two blank lines after a closing code fence before the next block. With only one, discount pulls the following list or table into the code block's paragraph.
+- Separate lines that are separate statements (e.g. `**Source:** …` then `**Status:** …`) with a blank line: consecutive lines join into one paragraph.
+- Sub-items indented by two spaces render as nested lists.
+
+To check a file close to how Okular shows it, render it with discount's CLI: `markdown -f fencedcode,githubtags,autolink FILE.md`. A list that didn't render shows up as `- ` lines inside a `<p>`.
+
 ## Shell aliases and zsh quirks
 
 The Bash tool runs **zsh** with the user's aliases and functions loaded: about 400 aliases from `~/.aliases` and the oh-my-zsh git plugin. Bypass any alias with `command X` or `\X`. Audited 2026-10-28.
