@@ -7,4 +7,4 @@
 
 PS1='[\u@\h \W]\$ '
 
-#els exports estan a .profile
+#els exports estan a .zshrc

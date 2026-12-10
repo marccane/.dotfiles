@@ -1,0 +1,3 @@
+# Sourced once at X login by the display manager (lightdm: /etc/lightdm/Xsession).
+command -v numlockx >/dev/null && numlockx
+command -v setxkbmap >/dev/null && setxkbmap es,ru -option grp:alt_shift_toggle
