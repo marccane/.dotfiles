@@ -1,3 +1,22 @@
+# New machine: one-script setup
+
+Installs only the shell basics (zsh + oh-my-zsh, `.zshrc`, `.aliases`, `.profile`, `.bashrc`, `~/.claude/`),
+plus the i3 / sway / polybar / alacritty / nano configs if those programs are already installed.
+It does not install the programs the aliases use.
+
+```
+curl -fsSL https://raw.githubusercontent.com/marccane/.dotfiles/master/install.sh | bash
+# other branch:   ... | bash -s -- --branch feina
+# preview only:   ... | bash -s -- --dry-run
+# no sudo:        ... | bash -s -- --no-packages
+```
+
+The repo ends up as the usual bare repo in `~/.dotfiles` (use the `dotfiles` alias), but as a sparse checkout:
+only the paths in `~/.dotfiles/info/sparse-checkout` are written to `~`. To add more, edit that file and run
+`dotfiles read-tree -mu HEAD`. Overwritten files are moved to `~/.dotfiles-backup/<timestamp>/`.
+
+# Background: the bare-repo technique
+
 https://www.atlassian.com/git/tutorials/dotfiles
 
 Recently I read about this amazing technique in an Hacker News thread on people's solutions to store their dotfiles. User StreakyCobra showed his elegant setup and ... It made so much sense! I am in the process of switching my own system to the same technique. The only pre-requisite is to install Git.
