@@ -238,3 +238,8 @@ bar {
 }
 
 include /etc/sway/config.d/*
+
+# Machine-specific settings, not tracked in the dotfiles repo (e.g. turning on the
+# connectivity indicator: bar bar-0 status_command ~/.config/wm-scripts/net-status).
+# Missing file = nothing happens.
+include ~/.config/sway/config.local

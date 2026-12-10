@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Status line for swaybar / i3bar: a connectivity dot, then the clock.
+#   green  ● 98ms   replies are fast (under SLOW_MS)
+#   yellow ● 650ms  replies are slow, or the latest probe went unanswered
+#   red    ● ---    no reply for LOST_S seconds: connection lost
+#
+# Enable in a bar:  status_command ~/.config/wm-scripts/net-status
+# It pings TARGET once a second (about 15 MB a day of traffic if left running all day).
+TARGET=${NET_STATUS_TARGET:-1.1.1.1}
+SLOW_MS=${NET_STATUS_SLOW_MS:-400}
+LOST_S=${NET_STATUS_LOST_S:-3}
+
+GREEN='#50fa7b' YELLOW='#f1fa8c' RED='#ff5555'
+
+# ping -O reports "no answer yet" for each probe that got no reply, so a dead link
+# shows within a second or two. ping exits when there's no route at all (e.g. the
+# modem dropped), so it's restarted in a loop, which ends when this script does.
+parent=$$
+exec {pings}< <(while kill -0 "$parent" 2>/dev/null; do
+	ping -n -O -i 1 "$TARGET" 2>&1
+	sleep 1
+done)
+pinger=$!
+trap 'kill "$pinger" 2>/dev/null' EXIT
+trap 'exit' TERM INT HUP PIPE
+
+printf '{"version":1}\n[\n[]\n'
+
+last_reply=0 rtt= missed=1
+while :; do
+	if IFS= read -r -t 1 -u "$pings" line; then
+		case $line in
+			*time=*)
+				rtt=${line##*time=}; rtt=${rtt%% *}; rtt=${rtt%.*}
+				last_reply=${EPOCHREALTIME%.*}; missed=0 ;;
+			*"no answer yet"*|*nreachable*) missed=1 ;;
+			*) continue ;;   # ping's header and other chatter: nothing changed
+		esac
+	fi
+
+	now=${EPOCHREALTIME%.*}
+	if (( now - last_reply >= LOST_S )); then
+		color=$RED text='● ---'
+	elif (( missed || rtt >= SLOW_MS )); then
+		color=$YELLOW text="● ${rtt}ms"
+	else
+		color=$GREEN text="● ${rtt}ms"
+	fi
+	printf -v clock '%(%Y-%m-%d %X)T' -1
+	printf ',[{"full_text":"%s","color":"%s"},{"full_text":"%s"}]\n' "$text" "$color" "$clock" 2>/dev/null || exit
+done
