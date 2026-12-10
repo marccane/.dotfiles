@@ -71,6 +71,9 @@ include /etc/sway/config-vars.d/*
     # Jump to the first empty workspace
     bindsym $mod+Shift+Return exec ~/.config/wm-scripts/first-empty-workspace
 
+    # App shortcuts (same as the i3 config)
+    bindsym Ctrl+Mod1+w exec firefox
+
     # Kill focused window
     bindsym $mod+Shift+q kill
 
