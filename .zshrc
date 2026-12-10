@@ -138,6 +138,26 @@ compdef _dotfiles_complete dotfiles
 
 #PROMPT='%m:%1~ %n%#'
 
+# Per-box colour for the current folder in the prompt, so boxes are easy to tell apart.
+# Values are 256-colour indexes; preview them all with:
+#   for i in {0..255}; do print -nP "%F{$i}${(l:4:)i}%f"; (( i % 16 == 15 )) && print; done
+# A box not listed in by_host gets a fixed colour from palette, picked by hashing its name.
+() {
+	local -A by_host=(
+		portege 214
+	)
+	local -a palette=(39 44 118 220 214 203 205 171 141 250)
+	local host=${HOST%%.*} color c
+	color=${by_host[$host]}
+	if [[ -z $color ]]; then
+		local -i h=0
+		for c in ${(s::)host}; do (( h = (h * 31 + #c) % 65521 )); done
+		color=$palette[h % $#palette + 1]
+	fi
+	local new="%F{$color}"
+	PROMPT=${PROMPT/"%{$fg[cyan]%}"/$new}
+}
+
 # Environment (used to live in ~/.profile, which only this file sourced)
 export PATH=$HOME/.scripts/prio:$PATH
 export PATH=$PATH:$HOME/.scripts
