@@ -5,14 +5,15 @@
 #   curl -fsSL https://raw.githubusercontent.com/marccane/.dotfiles/master/install.sh | bash -s -- --branch feina
 #
 # What it does:
-#   1. installs the few packages the shell config needs (zsh git curl fzf), if missing
+#   1. installs the few packages the basics need (zsh git curl fzf alacritty), if missing
 #   2. clones this repo as a bare repo into ~/.dotfiles (the `dotfiles` alias) and
 #      checks out ONLY the basics into ~ (sparse checkout), plus the i3 / sway /
-#      alacritty / polybar / nano configs when those programs are present
+#      polybar / nano configs when those programs are present
 #   3. installs oh-my-zsh and makes zsh the login shell
 #
 # Files it would overwrite are moved to ~/.dotfiles-backup/<timestamp>/ first.
-# Safe to re-run. An existing full (non-sparse) ~/.dotfiles setup is left untouched.
+# Safe to re-run, also after an interrupted run (e.g. the network dropped).
+# An existing full (non-sparse) ~/.dotfiles setup is left untouched.
 #
 # Options:
 #   --branch NAME    branch to check out (default: master)
@@ -48,7 +49,7 @@ dot()  { git --git-dir="$DOTDIR" --work-tree="$HOME" "$@"; }
 # --- 1. packages -------------------------------------------------------------
 install_packages() {
 	local missing=()
-	for p in zsh git curl fzf; do has "$p" || missing+=("$p"); done
+	for p in zsh git curl fzf alacritty; do has "$p" || missing+=("$p"); done
 	if [ ${#missing[@]} -eq 0 ]; then say "Packages: all present"; return; fi
 	if [ "$DO_PACKAGES" = 0 ] || [ "$DRY_RUN" = 1 ]; then
 		warn "Missing packages (not installing): ${missing[*]}"; return
@@ -69,22 +70,23 @@ sparse_list() {
 	cat <<-'EOF'
 		/.zshrc
 		/.aliases
-		/.profile
 		/.bashrc
 		/.claude/CLAUDE.md
 		/.claude/settings.json
+		/.config/alacritty/
 	EOF
 	# Only useful (and error-free) where the syntax files exist (Arch package).
 	[ -d /usr/share/nano-syntax-highlighting ] && echo /.nanorc
-	if has i3;   then echo /.config/i3/;   echo /.config/wm-scripts/; fi
+	if has i3;   then echo /.config/i3/;   echo /.config/wm-scripts/; echo /.xprofile; fi
 	if has sway; then echo /.config/sway/; echo /.config/wm-scripts/; fi
-	has polybar   && echo /.config/polybar/
-	has alacritty && echo /.config/alacritty/
+	has polybar && echo /.config/polybar/
 	return 0
 }
 
 setup_dotfiles() {
-	if [ -e "$DOTDIR" ] && [ "$(dot config --bool core.sparseCheckout 2>/dev/null)" != true ]; then
+	# A repo with an index has been checked out before. If it isn't one of ours
+	# (sparse), it's a hand-made full setup: don't touch it.
+	if [ -e "$DOTDIR/index" ] && [ "$(dot config --bool core.sparseCheckout 2>/dev/null)" != true ]; then
 		say "$DOTDIR already exists as a full checkout: leaving it untouched"
 		return
 	fi
@@ -96,23 +98,36 @@ setup_dotfiles() {
 			trap 'rm -rf "$(dirname "$DOTDIR")"' EXIT
 		fi
 		say "Cloning $REPO_URL ($BRANCH) into $DOTDIR"
-		git clone -q --bare --branch "$BRANCH" "$REPO_URL" "$DOTDIR"
-		dot config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
-		dot config remote.origin.pushurl "$PUSH_URL"
-		dot fetch -q origin
-		dot branch -q -u "origin/$BRANCH" "$BRANCH"
-		dot config status.showUntrackedFiles no
-		dot config core.sparseCheckout true
+		# Clone next to the target and move it in only when complete, so a dropped
+		# connection never leaves a half-cloned ~/.dotfiles behind.
+		rm -rf "$DOTDIR.partial"
+		git clone -q --bare --branch "$BRANCH" "$REPO_URL" "$DOTDIR.partial"
+		mv "$DOTDIR.partial" "$DOTDIR"
+	elif [ ! -e "$DOTDIR/index" ]; then
+		say "Finishing an earlier, interrupted install in $DOTDIR"
 	fi
 
-	mkdir -p "$DOTDIR/info"
-	sparse_list | sort -u > "$DOTDIR/info/sparse-checkout"
-	say "Checking out:"; sed 's/^/      /' "$DOTDIR/info/sparse-checkout"
+	local list="$DOTDIR/info/sparse-checkout"
+	if [ "$DRY_RUN" = 1 ]; then
+		list="$(mktemp)"
+	else
+		# Idempotent, so an interrupted run is completed by just running again.
+		dot config remote.origin.fetch "+refs/heads/*:refs/remotes/origin/*"
+		dot config remote.origin.pushurl "$PUSH_URL"
+		dot config status.showUntrackedFiles no
+		dot config core.sparseCheckout true
+		dot fetch -q origin
+		dot branch -q -u "origin/$BRANCH" "$BRANCH"
+		mkdir -p "$DOTDIR/info"
+	fi
+
+	sparse_list | sort -u > "$list"
+	say "Checking out:"; sed 's/^/      /' "$list"
 
 	# Files from the repo that already exist in ~ with different content get backed up.
 	local backup="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)" moved=0 f
 	local -a paths=()
-	while IFS= read -r f; do paths+=("$f"); done < <(sed 's|^/||; s|/$||' "$DOTDIR/info/sparse-checkout")
+	while IFS= read -r f; do paths+=("$f"); done < <(sed 's|^/||; s|/$||' "$list")
 	while IFS= read -r f; do
 		[ -e "$HOME/$f" ] || [ -L "$HOME/$f" ] || continue
 		if [ -f "$HOME/$f" ] && [ ! -L "$HOME/$f" ] &&
@@ -137,9 +152,11 @@ setup_zsh() {
 	if [ ! -d "$HOME/.oh-my-zsh" ]; then
 		if has zsh && has curl; then
 			say "Installing oh-my-zsh"
+			local omz
+			omz="$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" ||
+				{ warn "Could not download oh-my-zsh (network?). Run this script again."; exit 1; }
 			# KEEP_ZSHRC: our .zshrc is already in place; don't let the installer replace it.
-			RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c \
-				"$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+			RUNZSH=no CHSH=no KEEP_ZSHRC=yes sh -c "$omz" "" --unattended
 		else
 			warn "zsh/curl missing: skipping oh-my-zsh"
 		fi
@@ -147,7 +164,10 @@ setup_zsh() {
 	[ -f "$HOME/.aliases_private" ] || : > "$HOME/.aliases_private"
 
 	local zsh_path; zsh_path="$(command -v zsh || true)"
-	if [ "$DO_CHSH" = 1 ] && [ -n "$zsh_path" ] && [ "$(basename "${SHELL:-}")" != zsh ]; then
+	# The account's login shell, not $SHELL (that's whatever this session runs).
+	local login_shell; login_shell="$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)"
+	[ -n "$login_shell" ] || login_shell="${SHELL:-}"
+	if [ "$DO_CHSH" = 1 ] && [ -n "$zsh_path" ] && [ "$(basename "$login_shell")" != zsh ]; then
 		say "Changing login shell to $zsh_path (asks for your password)"
 		# stdin may be the curl pipe; talk to the terminal directly.
 		chsh -s "$zsh_path" < /dev/tty || warn "chsh failed; run: chsh -s $zsh_path"

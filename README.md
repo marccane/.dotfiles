@@ -1,7 +1,7 @@
 # New machine: one-script setup
 
-Installs only the shell basics (zsh + oh-my-zsh, `.zshrc`, `.aliases`, `.profile`, `.bashrc`, `~/.claude/`),
-plus the i3 / sway / polybar / alacritty / nano configs if those programs are already installed.
+Installs only the basics (zsh + oh-my-zsh, alacritty, `.zshrc`, `.aliases`, `.bashrc`, `~/.claude/`, alacritty config),
+plus the i3 (+ `.xprofile`) / sway / polybar / nano configs if those programs are already installed.
 It does not install the programs the aliases use.
 
 ```
