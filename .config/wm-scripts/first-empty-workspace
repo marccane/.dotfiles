@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+# Jump to the lowest-numbered workspace (1-99) that has no windows.
+# Works under both sway and i3: they share the same IPC JSON, so the only
+# difference is which client we call. Bound to $mod+Shift+Return in both configs.
+import json, os, shutil, subprocess, sys
+
+msg = "swaymsg" if os.environ.get("SWAYSOCK") else "i3-msg"
+if not shutil.which(msg):
+    sys.exit(f"{msg} not found")
+
+def has_windows(node):
+    children = node.get("nodes", []) + node.get("floating_nodes", [])
+    if not children:
+        return node.get("type") in ("con", "floating_con")
+    return any(has_windows(c) for c in children)
+
+def workspaces(node):
+    if node.get("type") == "workspace":
+        yield node
+    for c in node.get("nodes", []):
+        yield from workspaces(c)
+
+tree = json.loads(subprocess.check_output([msg, "-t", "get_tree"]))
+occupied = {ws["num"] for ws in workspaces(tree) if ws.get("num", -1) > 0 and has_windows(ws)}
+
+target = next(i for i in range(1, 100) if i not in occupied)
+subprocess.run([msg, "workspace", "number", str(target)], check=True, stdout=subprocess.DEVNULL)

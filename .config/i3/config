@@ -126,7 +126,7 @@ bindsym Ctrl+$mod2+k exec systemctl is-active --quiet bluetooth && (notify-send 
 #set $workspaceF7 ""
 
 # workspaces
-# Warning! If the workspaces are changed they have to be updated from ~/.config/i3/scripts/i3findEmptyWorkspace.py
+# $mod+Shift+Return jumps to the first empty workspace numbered 1-99 (~/.config/wm-scripts/first-empty-workspace, shared with sway)
 set $ws1 1
 set $ws2 2
 set $ws3 3
@@ -157,7 +157,7 @@ bindsym $mod+Shift+Tab workspace prev_on_output
 bindsym $mod+Tab workspace next_on_output
 
 #switch to the first empty workspace we can find
-bindsym $mod+Shift+Return exec --no-startup-id ~/.config/i3/scripts/i3findEmptyWorkspace.py
+bindsym $mod+Shift+Return exec --no-startup-id ~/.config/wm-scripts/first-empty-workspace
 
 # switch to workspace
 bindsym $mod+1 workspace $ws1
