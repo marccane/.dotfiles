@@ -74,6 +74,7 @@ sparse_list() {
 		/.claude/CLAUDE.md
 		/.claude/settings.json
 		/.config/alacritty/
+		/.config/fontconfig/conf.d/50-hack-fallback.conf
 	EOF
 	# Only useful (and error-free) where the syntax files exist (Arch package).
 	[ -d /usr/share/nano-syntax-highlighting ] && echo /.nanorc
