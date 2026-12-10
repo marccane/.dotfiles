@@ -30,5 +30,9 @@ export GOPATH=$HOME/go
 export MAKEFLAGS="-j$(nproc)"
 export RUSTFLAGS="-C link-arg=-fuse-ld=lld"
 
-numlockx
-setxkbmap es,ru -option grp:alt_shift_toggle
+# X11 keyboard setup: only in an X session (not on TTYs or under Wayland)
+# and only if the tools exist, so this file is safe to source on any machine.
+if [ -n "$DISPLAY" ] && [ -z "$WAYLAND_DISPLAY" ]; then
+	command -v numlockx >/dev/null && numlockx
+	command -v setxkbmap >/dev/null && setxkbmap es,ru -option grp:alt_shift_toggle
+fi
