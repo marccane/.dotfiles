@@ -1,6 +1,7 @@
 # New machine: one-script setup
 
-Installs only the basics (zsh + oh-my-zsh, alacritty, `.zshrc`, `.aliases`, `.bashrc`, `~/.claude/`, alacritty config),
+Installs only the basics (zsh + oh-my-zsh, alacritty + the Hack font, okular, `.zshrc`, `.aliases`, `.bashrc`,
+`~/.claude/`, alacritty config) and sets the commit identity of `~/.dotfiles`,
 plus the i3 (+ `.xprofile`) / sway / polybar / nano configs if those programs are already installed.
 It does not install the programs the aliases use.
 

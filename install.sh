@@ -5,11 +5,13 @@
 #   curl -fsSL https://raw.githubusercontent.com/marccane/.dotfiles/master/install.sh | bash -s -- --branch feina
 #
 # What it does:
-#   1. installs the few packages the basics need (zsh git curl fzf alacritty), if missing
+#   1. installs the packages the basics need, if missing: zsh git curl fzf, alacritty
+#      + the Hack font its config uses, okular + its extra backends
 #   2. clones this repo as a bare repo into ~/.dotfiles (the `dotfiles` alias) and
 #      checks out ONLY the basics into ~ (sparse checkout), plus the i3 / sway /
 #      polybar / nano configs when those programs are present
 #   3. installs oh-my-zsh and makes zsh the login shell
+#   4. sets the commit identity of ~/.dotfiles (repo-local, so the dotfiles alias can commit)
 #
 # Files it would overwrite are moved to ~/.dotfiles-backup/<timestamp>/ first.
 # Safe to re-run, also after an interrupted run (e.g. the network dropped).
@@ -24,6 +26,8 @@ set -euo pipefail
 
 REPO_URL="${DOTFILES_REPO:-https://github.com/marccane/.dotfiles.git}"
 PUSH_URL="git@github.com:marccane/.dotfiles.git"
+GIT_NAME="Marc Cane"
+GIT_EMAIL="marccane@users.noreply.github.com"
 DOTDIR="$HOME/.dotfiles"
 BRANCH=master
 DO_PACKAGES=1
@@ -47,21 +51,49 @@ has()  { command -v "$1" >/dev/null 2>&1; }
 dot()  { git --git-dir="$DOTDIR" --work-tree="$HOME" "$@"; }
 
 # --- 1. packages -------------------------------------------------------------
+# Package names differ between distros. Only apt and pacman are tested.
+packages() {
+	case $1 in
+		apt)    echo zsh git curl fzf alacritty fonts-hack okular okular-extra-backends ;;
+		# Arch's okular has the backends built in; these add epub/mobi support.
+		pacman) echo zsh git curl fzf alacritty ttf-hack okular ebook-tools kdegraphics-mobipocket ;;
+		dnf)    echo zsh git curl fzf alacritty source-foundry-hack-fonts okular ;;
+		zypper) echo zsh git curl fzf alacritty hack-fonts okular ;;
+		brew)   echo zsh git curl fzf alacritty font-hack ;;
+	esac
+}
+
+is_installed() {  # <package manager> <package>
+	case $1 in
+		apt)        dpkg-query -W -f='${Status}' "$2" 2>/dev/null | grep -q 'ok installed' ;;
+		pacman)     pacman -Q "$2" >/dev/null 2>&1 ;;
+		dnf|zypper) rpm -q "$2" >/dev/null 2>&1 ;;
+		brew)       brew list "$2" >/dev/null 2>&1 ;;
+	esac
+}
+
 install_packages() {
-	local missing=()
-	for p in zsh git curl fzf alacritty; do has "$p" || missing+=("$p"); done
+	local pm p missing=()
+	if   has apt-get; then pm=apt
+	elif has pacman;  then pm=pacman
+	elif has dnf;     then pm=dnf
+	elif has zypper;  then pm=zypper
+	elif has brew;    then pm=brew
+	else warn "No known package manager; install zsh git curl fzf alacritty, the Hack font and okular yourself"; return
+	fi
+	for p in $(packages "$pm"); do is_installed "$pm" "$p" || missing+=("$p"); done
 	if [ ${#missing[@]} -eq 0 ]; then say "Packages: all present"; return; fi
 	if [ "$DO_PACKAGES" = 0 ] || [ "$DRY_RUN" = 1 ]; then
 		warn "Missing packages (not installing): ${missing[*]}"; return
 	fi
 	say "Installing: ${missing[*]}"
-	if   has apt-get; then sudo apt-get update -qq && sudo apt-get install -y "${missing[@]}"
-	elif has pacman;  then sudo pacman -S --needed --noconfirm "${missing[@]}"
-	elif has dnf;     then sudo dnf install -y "${missing[@]}"
-	elif has zypper;  then sudo zypper install -y "${missing[@]}"
-	elif has brew;    then brew install "${missing[@]}"
-	else warn "No known package manager; install manually: ${missing[*]}"
-	fi
+	case $pm in
+		apt)    sudo apt-get update -qq && sudo apt-get install -y "${missing[@]}" ;;
+		pacman) sudo pacman -S --needed --noconfirm "${missing[@]}" ;;
+		dnf)    sudo dnf install -y "${missing[@]}" ;;
+		zypper) sudo zypper install -y "${missing[@]}" ;;
+		brew)   brew install "${missing[@]}" ;;
+	esac
 }
 
 # --- 2. dotfiles -------------------------------------------------------------
@@ -117,6 +149,9 @@ setup_dotfiles() {
 		dot config remote.origin.pushurl "$PUSH_URL"
 		dot config status.showUntrackedFiles no
 		dot config core.sparseCheckout true
+		# Commit identity for this repo only: a work machine may use another one globally.
+		dot config user.name "$GIT_NAME"
+		dot config user.email "$GIT_EMAIL"
 		dot fetch -q origin
 		dot branch -q -u "origin/$BRANCH" "$BRANCH"
 		mkdir -p "$DOTDIR/info"
