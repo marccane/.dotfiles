@@ -265,18 +265,23 @@ EOF
     fi
 }
 
-claudeQuick() { #resumes the latest session from the ~/porqueries/claudeQuick project
+claudeQuick() { #resumes the latest session from the ~/porqueries/claudeQuick project; creates the folder and starts a fresh session the first time
     local project_dir=~/porqueries/claudeQuick
     local encoded=$(echo "$project_dir" | sed 's/[\/_]/-/g')
-    local filepath=$(claudeSessions "$HOME/.claude/projects/$encoded" | tail -1 | awk '{print $NF}')
+    local sessions_dir="$HOME/.claude/projects/$encoded"
+    local filepath=""
+    [[ -d "$sessions_dir" ]] && filepath=$(claudeSessions "$sessions_dir" | tail -1 | awk '{print $NF}')
+
+    mkdir -p "$project_dir" && cd "$project_dir" || return 1
 
     if [[ -z "$filepath" ]]; then
-        echo "No claudeQuick sessions found in $encoded"
-        return 1
+        echo "No claudeQuick sessions yet, starting a new one in $project_dir"
+        claude --dangerously-skip-permissions
+        return
     fi
 
     local uuid=$(basename "$filepath" .jsonl)
-    cd "$project_dir" && claude --dangerously-skip-permissions --resume "$uuid"
+    claude --dangerously-skip-permissions --resume "$uuid"
 }
 claudePick() { #fzf over ALL sessions of all projects; star/rename/note them (kept in ~/.config/claudePick/sessions.tsv, transcripts never touched). --starred opens the starred view. skip permissions by default like claudeResume!
     local view=all
