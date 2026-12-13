@@ -51,7 +51,7 @@
 #   evince, okular, liferea, bat
 #
 # Web browsers:
-#   firefox, epiphany, chromium, lynx, midori
+#   firefox, epiphany, lynx, midori
 #
 # VNC clients / servers:
 #   tigervnc (vncviewer, Xvnc), vncdotool (vncdo), x11vnc,
@@ -643,7 +643,6 @@ alias findduplicateimages2=findimagedupes
 alias removeduplicatefiles=rdfind
 alias torrents=transmission-qt
 alias torrents2=deluge
-alias brainfuck=bfc
 alias compositor=picom
 alias mozart=picom
 alias processExplorer=qps
@@ -679,8 +678,7 @@ alias rssreader=liferea
 alias webbrowser=firefox
 alias webbrowser2=midori
 alias webbrowser3=epiphany
-alias webbrowser4=chromium
-alias webbrowser5=lynx
+alias webbrowser4=lynx
 
 #Custom commands/shortcuts
 alias i3config="nano ~/.config/i3/config"
