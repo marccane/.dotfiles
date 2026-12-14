@@ -1,16 +1,28 @@
 # New machine: one-script setup
 
-Installs only the basics (zsh + oh-my-zsh, alacritty + the Hack font, okular, `.zshrc`, `.aliases`, `.bashrc`,
+Installs only the basics (zsh + oh-my-zsh, alacritty + the Hack font, `.zshrc`, `.bashrc`,
 `~/.claude/`, alacritty config) and sets the commit identity of `~/.dotfiles`,
 plus the i3 (+ `.xprofile`) / sway / polybar / nano configs if those programs are already installed.
-It does not install the programs the aliases use.
+
+The aliases come in tiers, and a machine gets the alias files of its tier plus the packages they use
+(apt and pacman; AUR packages are only listed):
+
+- `internal`: `.aliases`, zsh and terminal only (cd, ls, rm, archives, mount, the dotfiles repo)
+- `basic` (the default): + `.aliases.basic`, everyday software (git, okular, firefox, mpv, thunar, ...)
+- `full`: + `.aliases.full`, everything else (emulators, hex editors, VNC, OCR, ...)
+
+`.aliases.arch` and `.aliases.debian` hold what differs between distros; `.zshrc` loads the one for
+the distro it runs on. The packages each file needs are in a table at its top.
 
 ```
 curl -fsSL https://raw.githubusercontent.com/marccane/.dotfiles/master/install.sh | bash
+# other tier:     ... | bash -s -- --tier full
 # other branch:   ... | bash -s -- --branch feina
 # preview only:   ... | bash -s -- --dry-run
 # no sudo:        ... | bash -s -- --no-packages
 ```
+
+Running it again keeps the machine's tier unless `--tier` says otherwise.
 
 The repo ends up as the usual bare repo in `~/.dotfiles` (use the `dotfiles` alias), but as a sparse checkout:
 only the paths in `~/.dotfiles/info/sparse-checkout` are written to `~`. To add more, edit that file and run

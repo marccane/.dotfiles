@@ -6,12 +6,18 @@
 #
 # What it does:
 #   1. installs the packages the basics need, if missing: zsh git curl fzf, alacritty
-#      + the Hack font its config uses, okular + its extra backends
+#      + the Hack font its config uses
 #   2. clones this repo as a bare repo into ~/.dotfiles (the `dotfiles` alias) and
-#      checks out ONLY the basics into ~ (sparse checkout), plus the i3 / sway /
-#      polybar / nano configs when those programs are present
+#      checks out ONLY the basics into ~ (sparse checkout): the shell files, the alias
+#      files of the tier, plus the i3 / sway / polybar / nano configs when those
+#      programs are present
 #   3. installs oh-my-zsh and makes zsh the login shell
 #   4. sets the commit identity of ~/.dotfiles (repo-local, so the dotfiles alias can commit)
+#   5. installs the packages the tier's aliases use, from the tables at the top of
+#      the alias files (apt and pacman only; AUR packages are listed, not installed)
+#
+# Tiers (see the top of ~/.aliases): internal = zsh and terminal only, basic = +
+# everyday software (git, okular, firefox, mpv, ...), full = everything.
 #
 # Files it would overwrite are moved to ~/.dotfiles-backup/<timestamp>/ first.
 # Safe to re-run, also after an interrupted run (e.g. the network dropped).
@@ -19,9 +25,11 @@
 #
 # Options:
 #   --branch NAME    branch to check out (default: master)
+#   --tier NAME      internal, basic or full (default: the tier this machine had,
+#                    else basic)
 #   --no-packages    don't install packages (never runs sudo)
 #   --no-chsh        don't change the login shell
-#   --dry-run        only print what would be checked out / backed up
+#   --dry-run        only print what would be checked out / backed up / installed
 set -euo pipefail
 
 REPO_URL="${DOTFILES_REPO:-https://github.com/marccane/.dotfiles.git}"
@@ -30,6 +38,7 @@ GIT_NAME="Marc Cane"
 GIT_EMAIL="marccane@users.noreply.github.com"
 DOTDIR="$HOME/.dotfiles"
 BRANCH=master
+TIER=""
 DO_PACKAGES=1
 DO_CHSH=1
 DRY_RUN=0
@@ -37,13 +46,22 @@ DRY_RUN=0
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--branch) BRANCH="$2"; shift 2 ;;
+		--tier) TIER="$2"; shift 2 ;;
 		--no-packages) DO_PACKAGES=0; shift ;;
 		--no-chsh) DO_CHSH=0; shift ;;
 		--dry-run) DRY_RUN=1; shift ;;
-		-h|--help) echo "Usage: install.sh [--branch NAME] [--no-packages] [--no-chsh] [--dry-run]"; exit 0 ;;
+		-h|--help) echo "Usage: install.sh [--branch NAME] [--tier internal|basic|full] [--no-packages] [--no-chsh] [--dry-run]"; exit 0 ;;
 		*) echo "Unknown option: $1" >&2; exit 1 ;;
 	esac
 done
+
+case $TIER in
+	""|internal|basic|full) ;;
+	*) echo "--tier must be internal, basic or full" >&2; exit 1 ;;
+esac
+# No --tier: keep the tier this machine was set up with (git may not be installed yet).
+[ -n "$TIER" ] || TIER="$(git --git-dir="$DOTDIR" config dotfiles.tier 2>/dev/null || true)"
+[ -n "$TIER" ] || TIER=basic
 
 say()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m!!\033[0m %s\n' "$*" >&2; }
@@ -52,13 +70,20 @@ dot()  { git --git-dir="$DOTDIR" --work-tree="$HOME" "$@"; }
 
 # --- 1. packages -------------------------------------------------------------
 # Package names differ between distros. Only apt and pacman are tested.
+if   has apt-get; then PM=apt
+elif has pacman;  then PM=pacman
+elif has dnf;     then PM=dnf
+elif has zypper;  then PM=zypper
+elif has brew;    then PM=brew
+else PM=""
+fi
+
 packages() {
 	case $1 in
-		apt)    echo zsh git curl fzf alacritty fonts-hack okular okular-extra-backends ;;
-		# Arch's okular has the backends built in; these add epub/mobi support.
-		pacman) echo zsh git curl fzf alacritty ttf-hack okular ebook-tools kdegraphics-mobipocket ;;
-		dnf)    echo zsh git curl fzf alacritty source-foundry-hack-fonts okular ;;
-		zypper) echo zsh git curl fzf alacritty hack-fonts okular ;;
+		apt)    echo zsh git curl fzf alacritty fonts-hack ;;
+		pacman) echo zsh git curl fzf alacritty ttf-hack ;;
+		dnf)    echo zsh git curl fzf alacritty source-foundry-hack-fonts ;;
+		zypper) echo zsh git curl fzf alacritty hack-fonts ;;
 		brew)   echo zsh git curl fzf alacritty font-hack ;;
 	esac
 }
@@ -66,34 +91,40 @@ packages() {
 is_installed() {  # <package manager> <package>
 	case $1 in
 		apt)        dpkg-query -W -f='${Status}' "$2" 2>/dev/null | grep -q 'ok installed' ;;
-		pacman)     pacman -Q "$2" >/dev/null 2>&1 ;;
+		# -T also accepts a package that another one provides (e.g. ddcutil-git for ddcutil).
+		pacman)     pacman -T "$2" >/dev/null 2>&1 ;;
 		dnf|zypper) rpm -q "$2" >/dev/null 2>&1 ;;
 		brew)       brew list "$2" >/dev/null 2>&1 ;;
 	esac
 }
 
-install_packages() {
-	local pm p missing=()
-	if   has apt-get; then pm=apt
-	elif has pacman;  then pm=pacman
-	elif has dnf;     then pm=dnf
-	elif has zypper;  then pm=zypper
-	elif has brew;    then pm=brew
-	else warn "No known package manager; install zsh git curl fzf alacritty, the Hack font and okular yourself"; return
-	fi
-	for p in $(packages "$pm"); do is_installed "$pm" "$p" || missing+=("$p"); done
-	if [ ${#missing[@]} -eq 0 ]; then say "Packages: all present"; return; fi
+APT_UPDATED=0
+install_list() {  # <what> <package>...: installs the ones that are missing
+	local what="$1" p missing=()
+	shift
+	for p in "$@"; do is_installed "$PM" "$p" || missing+=("$p"); done
+	if [ ${#missing[@]} -eq 0 ]; then say "$what: all present"; return; fi
 	if [ "$DO_PACKAGES" = 0 ] || [ "$DRY_RUN" = 1 ]; then
-		warn "Missing packages (not installing): ${missing[*]}"; return
+		warn "$what, missing (not installing): ${missing[*]}"; return
 	fi
-	say "Installing: ${missing[*]}"
-	case $pm in
-		apt)    sudo apt-get update -qq && sudo apt-get install -y "${missing[@]}" ;;
+	say "Installing $what: ${missing[*]}"
+	case $PM in
+		apt)
+			if [ "$APT_UPDATED" = 0 ]; then sudo apt-get update -qq; APT_UPDATED=1; fi
+			sudo apt-get install -y "${missing[@]}" ;;
 		pacman) sudo pacman -S --needed --noconfirm "${missing[@]}" ;;
 		dnf)    sudo dnf install -y "${missing[@]}" ;;
 		zypper) sudo zypper install -y "${missing[@]}" ;;
 		brew)   brew install "${missing[@]}" ;;
 	esac
+}
+
+install_packages() {
+	if [ -z "$PM" ]; then
+		warn "No known package manager; install zsh git curl fzf alacritty and the Hack font yourself"; return
+	fi
+	# shellcheck disable=SC2046  # one package per word
+	install_list "Packages" $(packages "$PM")
 }
 
 # --- 2. dotfiles -------------------------------------------------------------
@@ -102,12 +133,18 @@ sparse_list() {
 	cat <<-'EOF'
 		/.zshrc
 		/.aliases
+		/.aliases.arch
+		/.aliases.debian
 		/.bashrc
 		/.claude/CLAUDE.md
 		/.claude/settings.json
 		/.config/alacritty/
 		/.config/fontconfig/conf.d/50-hack-fallback.conf
 	EOF
+	case $TIER in
+		basic) echo /.aliases.basic ;;
+		full)  echo /.aliases.basic; echo /.aliases.full ;;
+	esac
 	# Only useful (and error-free) where the syntax files exist (Arch package).
 	[ -d /usr/share/nano-syntax-highlighting ] && echo /.nanorc
 	if has i3;   then echo /.config/i3/;   echo /.config/wm-scripts/; echo /.xprofile; fi
@@ -152,6 +189,8 @@ setup_dotfiles() {
 		# Commit identity for this repo only: a work machine may use another one globally.
 		dot config user.name "$GIT_NAME"
 		dot config user.email "$GIT_EMAIL"
+		# Remembered, so running this again without --tier keeps it.
+		dot config dotfiles.tier "$TIER"
 		dot fetch -q origin
 		dot branch -q -u "origin/$BRANCH" "$BRANCH"
 		mkdir -p "$DOTDIR/info"
@@ -179,7 +218,9 @@ setup_dotfiles() {
 
 	if [ "$DRY_RUN" = 1 ]; then return; fi
 	# read-tree -mu honours info/sparse-checkout: only the listed paths land in ~.
-	dot read-tree -mu "$BRANCH"
+	# Run it from ~: from inside another repo's work tree, git marks newly listed
+	# paths as checked out without writing them.
+	(cd "$HOME" && dot read-tree -mu "$BRANCH")
 }
 
 # --- 3. oh-my-zsh + login shell ----------------------------------------------
@@ -210,12 +251,55 @@ setup_zsh() {
 	fi
 }
 
+# --- 5. packages the tier's aliases use ---------------------------------------
+# Each alias file starts with a table: #| commands | arch | debian |
+# The distro files' packages (pwntools, ...) count as full tier.
+alias_files() {
+	echo .aliases
+	case $TIER in
+		basic) echo .aliases.basic ;;
+		full)
+			echo .aliases.basic; echo .aliases.full
+			if [ -f /etc/arch-release ]; then echo .aliases.arch; fi
+			if [ -f /etc/debian_version ]; then echo .aliases.debian; fi
+			;;
+	esac
+}
+
+table_packages() {  # <column: 3 = arch, 4 = debian>; one package per line
+	local f
+	for f in $(alias_files); do dot show "$BRANCH:$f" 2>/dev/null || true; done |
+		awk -F'|' -v c="$1" '/^#\|/ && $c !~ /^ *(-+|arch|debian) *$/ { print $c }' |
+		tr -s ' ' '\n' | sed '/^$/d' | sort -u
+}
+
+install_tier_packages() {
+	local col p pkgs=() aur=() rc=0
+	case $PM in
+		pacman) col=3 ;;
+		apt)    col=4 ;;
+		*) warn "Packages for the $TIER tier: only apt and pacman are supported. They are listed at the top of each ~/.aliases* file."; return ;;
+	esac
+	while IFS= read -r p; do
+		case $p in
+			aur:*) aur+=("${p#aur:}") ;;
+			*)     pkgs+=("$p") ;;
+		esac
+	done < <(table_packages "$col")
+	install_list "Packages for the $TIER tier" ${pkgs[@]+"${pkgs[@]}"} || rc=$?
+	if [ ${#aur[@]} -gt 0 ]; then warn "From the AUR, install these yourself: ${aur[*]}"; fi
+	return $rc
+}
+
 install_packages
 setup_dotfiles
 setup_zsh
+# Last, and not fatal: these can be many packages, and the basics are in place already.
+install_tier_packages || warn "Installing the $TIER tier's packages failed; run this script again to retry"
 
 if [ "$DRY_RUN" = 1 ]; then say "Dry run: nothing changed"; exit 0; fi
 say "Done. Open a new terminal (or run: exec zsh)."
+say "Aliases tier: $TIER. Change it by running this script again with --tier internal|basic|full"
 say "Manage the files with: dotfiles status / dotfiles pull / dotfiles push"
 say "Add more files to this machine: edit $DOTDIR/info/sparse-checkout, then: dotfiles read-tree -mu HEAD"
 if has i3 || has sway; then say "Reload your window manager config (\$mod+Shift+c) to pick up its config."; fi
