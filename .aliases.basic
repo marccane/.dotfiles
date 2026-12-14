@@ -13,6 +13,7 @@
 #| okular (md, pdfreader2)                  | okular ebook-tools kdegraphics-mobipocket | okular okular-extra-backends |
 #| firefox (webbrowser)                     | firefox        | firefox-esr     |
 #| pavucontrol (soundControl)               | pavucontrol    | pavucontrol     |
+#| cvlc (whiteNoise)                        | vlc-cli        | vlc-bin         |
 #| rsync (cpProgress)                       | rsync          | rsync           |
 #| xclip (toclipboard, stdinToClipboard)    | xclip          | xclip           |
 #| mpv, thunar, smartctl (no alias)         | mpv thunar smartmontools | mpv thunar smartmontools |
@@ -145,6 +146,7 @@ printRemotesOfLocalGitRepos() {
 
 #Alias/short names
 alias soundControl=pavucontrol
+alias whiteNoise="cvlc ~/Sounds/03-White-Noise-10min.mp3"
 alias pdfreader=evince
 alias pdfreader2=okular
 pdf() { evince "$@" > /dev/null 2>&1 & disown; }

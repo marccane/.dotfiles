@@ -4,7 +4,6 @@
 #
 #| commands                                 | arch           | debian          |
 #|------------------------------------------|----------------|-----------------|
-#| cvlc (whiteNoise)                        | vlc-cli        | vlc-bin         |
 #| speaker-test (_alarm, fakebeep)          | alsa-utils     | alsa-utils      |
 #| qpaeq / easyeffects (equalizer)          | pulseaudio-equalizer | easyeffects |
 #| notify-send (i3-notify)                  | libnotify      | libnotify-bin   |
@@ -282,7 +281,6 @@ alias webbrowser4=lynx
 alias pyenvVersions="ls ~/.pyenv/versions/"
 alias setxkb="setxkbmap es,ru -option grp:alt_shift_toggle"
 alias tojpg="mogrify -format jpg -quality 95"
-alias whiteNoise="cvlc ~/Sounds/03-White-Noise-10min.mp3"
 alias ip2geo=geoiplookup
 alias citraLog="cat ~/.local/share/citra-emu/log/citra_log.txt"
 alias citraLogDir=~/.local/share/citra-emu/log/
