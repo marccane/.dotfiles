@@ -21,9 +21,9 @@
 #   xdotool, xorg-xprop, xorg-xev, xorg-setxkbmap, xclip
 #
 # Audio / multimedia (whiteNoise, equalizer, soundControl, fasttracker):
-#   alsa-utils (speaker-test), pulseaudio-equalizer (qpaeq),
-#   pavucontrol, vlc-cli (cvlc), ft2-clone, imagemagick (mogrify),
-#   pulseeffects-legacy / easyeffects (MISSING)
+#   alsa-utils (speaker-test), easyeffects (equalizer on PipeWire),
+#   pulseaudio-equalizer (qpaeq: equalizer on PulseAudio),
+#   pavucontrol, vlc-cli (cvlc), ft2-clone, imagemagick (mogrify)
 #
 # Notifications / GUI integration:
 #   libnotify (notify-send), network-manager-applet (nm-applet),
@@ -616,10 +616,11 @@ alias lock="loginctl lock-session"
 alias please=sudo
 alias sudo='sudo ' #gigafix de'n claudi perquè funcioni sudo cpProgress i altres alias amb sudo
 alias uefiReboot="systemctl reboot --firmware-setup"
-alias equalizer=qpaeq
 alias i3-notify=notify-send
 alias soundControl=pavucontrol
-alias equalizer=pulseeffects
+equalizer() { #easyeffects on PipeWire, qpaeq on PulseAudio (each one only works on its own sound server)
+	if pgrep -x pipewire-pulse >/dev/null; then easyeffects "$@"; else qpaeq "$@"; fi
+}
 alias cutter=iaito
 alias podcasts=clementine
 alias wallpaper=nitrogen
