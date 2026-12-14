@@ -1,0 +1,28 @@
+# =============================================================================
+# Arch only: pacman/yay helpers. ~/.zshrc loads this file only where
+# /etc/arch-release exists, after the tier files. See the top of ~/.aliases.
+#
+#| commands                                 | arch           | debian          |
+#|------------------------------------------|----------------|-----------------|
+#| yay (pkginfo, yayConfig)                 | aur:yay-bin    | -               |
+#| pactree (pkginfo)                        | pacman-contrib | -               |
+#| leafpad (editPacmanConfigGUI)            | aur:leafpad    | -               |
+#| checksec2 (pwntools' checksec)           | python-pwntools | -              |
+#| checksec                                 | checksec       | -               |
+# =============================================================================
+
+pkginfo() {
+	yay -Qi $1
+	echo "#########################"
+	pactree -r $1
+}
+
+alias pactree="pactree -c"
+alias whichPackage="pacman -Qo" #maybe name could be improved? whichPackageFileBelongsTo?
+alias fixPacmanKeyring="sudo pacman -S archlinux-keyring"
+alias editPacmanConfigGUI="sudo leafpad /etc/pacman.conf"
+alias pacmanRemoveUnstableRepos="sudo sed -i 's/^\([^#].*\(dkp-libs\|dkp-linux\|pkg\.devkitpro\).*\)$/#\1/' /etc/pacman.conf"
+alias pacmanAddUnstableRepos="sudo sed -i 's/^#\(.*\(dkp-libs\|dkp-linux\|pkg\.devkitpro\).*\)$/\1/' /etc/pacman.conf"
+alias pacmanConfig="sudo nano /etc/pacman.conf"
+alias yayConfig="nano ~/.config/yay/config.json"
+alias checksec2="py /usr/lib/python3.14/site-packages/pwnlib/commandline/checksec.py"

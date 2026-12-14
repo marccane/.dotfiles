@@ -185,9 +185,14 @@ export GOPATH=$HOME/go
 export MAKEFLAGS="-j$(nproc)"
 export RUSTFLAGS="-C link-arg=-fuse-ld=lld"
 
-if [[ -a ~/.aliases ]]; then
-	source ~/.aliases
-fi
+# Aliases, split by tier (see the top of ~/.aliases). A machine loads the tier
+# files it has checked out, then the file for its distro, then its private one.
+for _aliases_file in ~/.aliases ~/.aliases.basic ~/.aliases.full; do
+	[[ -r $_aliases_file ]] && source $_aliases_file
+done
+unset _aliases_file
+[[ -f /etc/arch-release && -r ~/.aliases.arch ]] && source ~/.aliases.arch
+[[ -f /etc/debian_version && -r ~/.aliases.debian ]] && source ~/.aliases.debian
 if [[ -a ~/.aliases_private ]]; then
 	source ~/.aliases_private
 fi

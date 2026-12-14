@@ -14,7 +14,7 @@ This applies to work that is complete and verified. Nothing half-finished gets c
 
 ## Shell aliases and zsh quirks
 
-The Bash tool runs **zsh** with the user's aliases and functions loaded: about 400 aliases from `~/.aliases` and the oh-my-zsh git plugin. Bypass any alias with `command X` or `\X`. Audited on this machine 2026-11-02.
+The Bash tool runs **zsh** with the user's aliases and functions loaded: about 400 aliases from the `~/.aliases*` files (split by tier, see the top of `~/.aliases`) and the oh-my-zsh git plugin. Bypass any alias with `command X` or `\X`. Audited on this machine 2026-11-02.
 
 **Commands that hang.** They prompt for a y/n answer. With no TTY they block until the timeout.
 - `mv='mv -i'` and `cp='cp -i'` prompt before overwriting. Use `command mv -f` / `command cp -f`.
@@ -37,7 +37,7 @@ The Bash tool runs **zsh** with the user's aliases and functions loaded: about 4
 
 **Git repo that `git rev-parse` can't see.** A bare repo with work tree `$HOME`. Check it before saying a file "isn't in git". Run `ls-files` from `$HOME`, because it only lists files under cwd.
 - `dotfiles` = `/usr/bin/git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME` (branch `master` on this machine).
-  - It tracks `~/.aliases`, `~/.zshrc`, and this file.
+  - It tracks the `~/.aliases*` files, `~/.zshrc`, and this file.
   - The user often has their own uncommitted hunks there; commit only your own.
 
 **zsh quirks**

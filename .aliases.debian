@@ -1,0 +1,20 @@
+# =============================================================================
+# Debian/Ubuntu only: apt versions of the Arch helpers, and commands Debian
+# names differently. ~/.zshrc loads this file only where /etc/debian_version
+# exists, after the tier files, so it overrides them. See the top of ~/.aliases.
+#
+#| commands                                 | arch           | debian          |
+#|------------------------------------------|----------------|-----------------|
+#| pwn (checksec2)                          | -              | python3-pwntools |
+#| checksec                                 | -              | checksec        |
+# =============================================================================
+
+pkginfo() { #installed package's details, then the installed packages that depend on it
+	dpkg -s "$1"
+	echo "#########################"
+	apt-cache rdepends --installed "$1"
+}
+
+alias whichPackage="dpkg -S" #which package a file belongs to
+alias checksec2="pwn checksec"
+alias findduplicateimages=czkawka_gui #Debian's czkawka-gui names the binary czkawka_gui

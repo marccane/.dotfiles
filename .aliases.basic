@@ -1,0 +1,166 @@
+# =============================================================================
+# Basic tier: everyday software (git, pdf readers, browser, sound, clipboard,
+# Claude Code). Loaded after ~/.aliases; see the top of that file for the tiers
+# and for the table format.
+#
+#| commands                                 | arch           | debian          |
+#|------------------------------------------|----------------|-----------------|
+#| git (git, gits..gitadog, printGitRepoRemotes) | git       | git             |
+#| python3 (claudeResume)                   | python         | python3         |
+#| fzf (claudePick.py)                      | fzf            | fzf             |
+#| claude (claude*)                         | -              | -               |
+#| evince (pdf, pdfreader)                  | evince         | evince          |
+#| okular (md, pdfreader2)                  | okular ebook-tools kdegraphics-mobipocket | okular okular-extra-backends |
+#| firefox (webbrowser)                     | firefox        | firefox-esr     |
+#| pavucontrol (soundControl)               | pavucontrol    | pavucontrol     |
+#| rsync (cpProgress)                       | rsync          | rsync           |
+#| xclip (toclipboard, stdinToClipboard)    | xclip          | xclip           |
+#| mpv, thunar, smartctl (no alias)         | mpv thunar smartmontools | mpv thunar smartmontools |
+#
+# claude: Claude Code, from its own installer. claudePick.py and claude_usage.py
+# are personal scripts (~/.scripts, ~/canethings).
+# okular: the extra packages add epub/mobi support (on Arch the other backends are built in).
+# pavucontrol works on PipeWire too, through pipewire-pulse.
+# =============================================================================
+
+claudeSessions() { #optional arg: restrict to a specific ~/.claude/projects/<encoded> dir instead of all projects
+    local dir="${1:-$HOME/.claude/projects/}"
+    find "$dir" -name "*.jsonl" -printf "%T@ %Tc %p\n" | sort -rn | awk '{$1=""; print NR". "$0}' | tac | grep -v "/subagents/"
+}
+
+claudeResume() { #skip permissions by default!
+    local index=""
+    local claude_args=()
+    for arg in "$@"; do
+        if [[ -z "$index" && "$arg" =~ ^[0-9]+$ ]]; then
+            index="$arg"
+        else
+            claude_args+=("$arg")
+        fi
+    done
+
+    if [[ -z "$index" ]]; then
+        echo "Usage: claudeResume <index> [claude flags...]"
+        return 1
+    fi
+
+    local line=$(find ~/.claude/projects/ -name "*.jsonl" -printf "%T@ %p\n" | sort -rn | sed -n "${index}p")
+    local filepath="${line##* }"
+
+    if [[ -z "$filepath" ]]; then
+        echo "No session found at index $index"
+        return 1
+    fi
+
+    local uuid=$(basename "$filepath" .jsonl)
+    local encoded=$(basename "$(dirname "$filepath")")
+
+    local project_dir=$(python3 - "$encoded" <<'EOF'
+import os, sys
+
+def find_path(encoded):
+    parts = encoded.lstrip('-').split('-')
+
+    def reconstruct(parts, current_path):
+        if not parts:
+            return current_path
+        try:
+            entries = [e for e in os.listdir(current_path) if os.path.isdir(os.path.join(current_path, e))]
+        except (PermissionError, FileNotFoundError):
+            return None
+        for entry in sorted(entries):
+            entry_parts = entry.replace('_', '-').split('-')
+            n = len(entry_parts)
+            if parts[:n] == entry_parts:
+                result = reconstruct(parts[n:], os.path.join(current_path, entry))
+                if result is not None:
+                    return result
+        return None
+
+    return reconstruct(parts, '/')
+
+print(find_path(sys.argv[1]) or "")
+EOF
+)
+
+    echo "Session : $uuid"
+    echo "Project : $project_dir"
+
+    if [[ -n "$project_dir" && -d "$project_dir" ]]; then
+        cd "$project_dir" && claude "${claude_args[@]}" --dangerously-skip-permissions --resume "$uuid"
+    else
+        echo "Error: could not resolve project directory for: $encoded"
+        return 1
+    fi
+}
+
+claudeQuick() { #resumes the latest session from the ~/porqueries/claudeQuick project; creates the folder and starts a fresh session the first time
+    local project_dir=~/porqueries/claudeQuick
+    local encoded=$(echo "$project_dir" | sed 's/[\/_]/-/g')
+    local sessions_dir="$HOME/.claude/projects/$encoded"
+    local filepath=""
+    [[ -d "$sessions_dir" ]] && filepath=$(claudeSessions "$sessions_dir" | tail -1 | awk '{print $NF}')
+
+    mkdir -p "$project_dir" && cd "$project_dir" || return 1
+
+    if [[ -z "$filepath" ]]; then
+        echo "No claudeQuick sessions yet, starting a new one in $project_dir"
+        claude --dangerously-skip-permissions
+        return
+    fi
+
+    local uuid=$(basename "$filepath" .jsonl)
+    claude --dangerously-skip-permissions --resume "$uuid"
+}
+claudePick() { #fzf over ALL sessions of all projects; star/rename/note them (kept in ~/.config/claudePick/sessions.tsv, transcripts never touched). --starred opens the starred view. skip permissions by default like claudeResume!
+    local view=all
+    [[ "$1" == "--starred" ]] && { view=starred; shift; }
+    local sel
+    sel=$(claudePick.py pick --view "$view") || return
+    local cwd="${sel%%$'\t'*}" uuid="${sel##*$'\t'}"
+
+    echo "Session : $uuid"
+    echo "Project : $cwd"
+    if [[ ! -d "$cwd" ]]; then
+        read -q "?Project dir no longer exists. Resume from $PWD instead? [y/N] " || { echo; return 1; }
+        echo
+        cwd=$PWD
+    fi
+    cd "$cwd" && claude "$@" --dangerously-skip-permissions --resume "$uuid"
+}
+alias claudeStarred='claudePick --starred'
+
+git() {
+    if [[ $1 == "clone" ]]; then
+	shift
+        command git clone --recursive "$@"
+    else
+        command git "$@"
+    fi
+}
+
+printRemotesOfLocalGitRepos() {
+    find -L -maxdepth 5 -type d -name ".git" 2>/dev/null | grep -v "\.cache" | xargs -I{} bash -c 'cd "{}"; cd ..; echo '{}'; git remote -v; echo'
+}
+
+#Alias/short names
+alias soundControl=pavucontrol
+alias pdfreader=evince
+alias pdfreader2=okular
+pdf() { evince "$@" > /dev/null 2>&1 & disown; }
+md() { okular "$@" > /dev/null 2>&1 & disown; } #if it fails here, decode this base64 and put it in your .zshrc: IyBSZW1vdmUgb2gtbXktenNoJ3MgJ21kJyBhbGlhcyAobWtkaXIgLXApIOKAlCBkZWZpbmVkIGluIGxpYi9kaXJlY3Rvcmllcy56c2gKdW5hbGlhcyBtZCAyPi9kZXYvbnVsbAo=
+alias webbrowser=firefox
+
+#Custom commands/shortcuts
+alias cpProgress="rsync -ah --progress"
+alias stdinToClipboard="xclip -selection c"
+alias toclipboard="xclip -selection c"
+alias gits="git status"
+alias gitb="git branch | cat"
+alias gitc="git checkout"
+alias gitd="git diff"
+alias gitdc="git diff --cached"
+alias gitadog="git log --all --decorate --oneline --graph" #CLI branch graph
+alias printGitRepoRemotes="find -maxdepth 5 -type d -name ".git" 2>/dev/null | grep -v "\.cache" | xargs -I{} bash -c 'cd {}; cd ..; echo; echo '{}'; git remote -v'"
+alias dangerousClaude="claude --dangerously-skip-permissions"
+alias claudeResumeLatestSession="claudeResume 1"

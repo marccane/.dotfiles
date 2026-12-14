@@ -1,324 +1,51 @@
 # =============================================================================
-# Arch package dependencies for all commands referenced in this file.
-# Items marked (MISSING) are not currently installed on this system.
-# Items marked (AUR) are typically only available from the AUR / custom repos.
-# =============================================================================
+# Shell aliases and functions, split by tier. ~/.zshrc loads them in this order,
+# each file only if it is there:
+#   ~/.aliases         internal: zsh and the terminal only (cd, ls, rm, archives,
+#                      mount, the dotfiles repo). This file. Every machine.
+#   ~/.aliases.basic   basic software: git, pdf readers, browser, sound, claude
+#   ~/.aliases.full    everything else: emulators, hex editors, VNC, OCR, ...
+#   ~/.aliases.arch    pacman/AUR things, only where /etc/arch-release exists
+#   ~/.aliases.debian  apt things and Debian names, only where /etc/debian_version exists
+#   ~/.aliases_private this machine only, not in the repo
+# A machine's tier is which of these files it has checked out: install.sh --tier
+# internal|basic|full writes the sparse checkout and installs the packages below.
 #
-# Core utilities (coreutils, etc.):
-#   coreutils, findutils, gawk, sed, grep, less, file, diffutils,
-#   util-linux, procps-ng, iproute2, net-tools, inetutils, openssh,
-#   kmod, systemd, sudo, perl, python, nano, jq, curl, rsync, watch,
-#   safe-rm
+# Each file lists the packages its commands need, in a table that install.sh
+# reads: the arch column with pacman, the debian column with apt. A cell can
+# hold several packages. "-" = not packaged there; "aur:NAME" = only in the AUR.
+# install.sh skips both and prints them, to be installed by hand. The distro
+# files' packages are installed with the full tier.
 #
-# Archive / compression tools (extract, contents, 7zpassword):
-#   tar, gzip, bzip2, xz, zstd, lz4, unzip, unrar, 7zip, cabextract,
-#   binutils (ar, objdump), dpkg, cpio (MISSING), rpm-tools (MISSING)
+#| commands                                 | arch           | debian          |
+#|------------------------------------------|----------------|-----------------|
+#| git (dotfiles, df-share, scripts-share)  | git            | git             |
+#| awk (histfileView uses strftime)         | gawk           | gawk            |
+#| perl (wrap)                              | perl           | perl            |
+#| nano (nanolines, nanowrap, *config)      | nano           | nano            |
+#| curl, ip (myip)                          | curl iproute2  | curl iproute2   |
+#| jq (prettyjson)                          | jq             | jq              |
+#| file, less                               | file less      | file less       |
+#| 7z (7zpassword, extract, contents)       | 7zip           | 7zip            |
+#| unrar (extract, contents)                | unrar          | unrar-free      |
+#| unzip                                    | unzip          | unzip           |
+#| bunzip2, xz, zstd, lz4                   | bzip2 xz zstd lz4 | bzip2 xz-utils zstd lz4 |
+#| cabextract                               | cabextract     | cabextract      |
+#| rpm2cpio, cpio, rpm                      | rpm-tools cpio | rpm2cpio cpio rpm |
+#| ar, objdump                              | binutils       | binutils        |
+#| dpkg-deb                                 | dpkg           | dpkg            |
+#| safe-rm (~/.config/safe-rm)              | aur:safe-rm    | safe-rm         |
 #
-# Pacman / AUR helpers (pkginfo, fixPacmanKeyring, whichPackage, ...):
-#   pacman, pacman-contrib (pactree), yay-bin
-#
-# Xorg / desktop helpers (windowinfo, setxkb, inputdebug, ...):
-#   xdotool, xorg-xprop, xorg-xev, xorg-setxkbmap, xclip
-#
-# Audio / multimedia (whiteNoise, equalizer, soundControl, fasttracker):
-#   alsa-utils (speaker-test), easyeffects (equalizer on PipeWire),
-#   pulseaudio-equalizer (qpaeq: equalizer on PulseAudio),
-#   pavucontrol, vlc-cli (cvlc), ft2-clone, imagemagick (mogrify)
-#
-# Notifications / GUI integration:
-#   libnotify (notify-send), network-manager-applet (nm-applet),
-#   nautilus, flatpak
-#
-# Window manager / compositor / wallpaper:
-#   picom, nitrogen, feh
-#
-# Editors / IDEs (notepad*, code, *Config aliases):
-#   vscodium-bin (codium), mousepad, gedit, xed,
-#   leafpad (MISSING, AUR)
-#
-# Image / dup-file tools:
-#   digikam, geeqie, kolourpaint, czkawka-gui-bin,
-#   findimagedupes, rdfind
-#
-# Music / podcasts:
-#   clementine (MISSING)
-#
-# Reverse engineering / hex editors:
-#   wxhexeditor, bless, fhex, ghex,
-#   iaito (MISSING, AUR)
-#
-# Document viewers / readers (pdf, md, rssreader):
-#   evince, okular, liferea, bat
-#
-# Web browsers:
-#   firefox, epiphany, lynx, midori
-#
-# VNC clients / servers:
-#   tigervnc (vncviewer, Xvnc), vncdotool (vncdo), x11vnc,
-#   gtk-vnc (gvncviewer, MISSING), vinagre (MISSING)
-#
-# Emulation / handheld dev (ard, send3dsx, brew, citra*, nds*, ...):
-#   arduino-cli, 3dslink (devkitpro repo),
-#   azahar-appimage (citra successor), desmume, melonds-bin,
-#   ninfs-gui, blobsaver-bin,
-#
-# Torrents:
-#   transmission-qt, deluge
-#
-# Git / dotfiles:
-#   git, gittyup, praise (gitblame alias)
-#
-# Process / system info:
-#   qps, udisks2 (udisksctl), libvirt (virsh)
-#
-# Settings managers:
-#   xfce4-settings (xfce4-settings-manager),
-#   plasma-workspace (systemsettings)
-#
-# Bluetooth (cascos, pinganillosCasa, btdisconnect):
-#   bluez-utils (bluetoothctl)
-#
-# Network / scanning / geo:
-#   nmap, geoip (geoiplookup)
-#
-# OCR (ocrCatala, ocrEnglish):
-#   tesseract, tesseract-data-cat, tesseract-data-eng
-#
-# Misc / esoteric:
-#   solaar, ddcutil-git,
-#   markdown2pdf (alternative: pandoc + texlive)
-#
-# Security tools (checksec2, otpHetznerYubikeyPersonal):
-#   checksec, python-pwntools, yubikey-manager (ykman; OATH needs pcscd)
-#
-# Not pacman-managed (informational):
-#   claude (claude-code, via npm),
-#   PTCUtilities.sh, cascos.sh, pinganillosCasa.sh, claude_usage.py
-#     — personal scripts under ~/.scripts and ~/canethings
+# Debian's unrar-free installs itself as `unrar`. It is free software but can't
+# open some newer RAR files (the real unrar is in Debian's non-free section).
 # =============================================================================
 
 realdir() {
         cd "$(realpath .)"
 }
 
-pkginfo() {
-	yay -Qi $1
-	echo "#########################"
-	pactree -r $1
-}
-
-ard() {
-	arduino-cli compile --fqbn arduino:avr:uno --upload --port /dev/ttyACM0 *.ino
-}
-
 path() {
 	echo $PATH | sed 's/:/\n/g'
-}
-
-claudeUsageWatch() {  # no arg lists orgs; pass name substring to select (e.g. personal, troax)
-	watch -c -n 240 "claude_usage.py${1:+ $1}";
-}
-
-# Resolve a single .3dsx target from an argument.
-# Dir arg  -> most recent *.3dsx in it (non-recursive).
-# File arg -> itself (must have a .3dsx extension).
-# Prints the path on success; error to stderr + returns 1 on failure.
-_resolve3dsx() {
-	local arg="$1" file ext
-	if [ -d "$arg" ]; then
-		file=$(find "$arg" -maxdepth 1 -type f -iname '*.3dsx' -printf '%T@ %p\n' 2>/dev/null \
-		       | sort -rn | head -n1 | cut -d' ' -f2-)
-		if [ -z "$file" ]; then
-			echo "3dsx: no .3dsx file found in '$arg'" >&2
-			return 1
-		fi
-		printf '%s\n' "$file"
-	elif [ -f "$arg" ]; then
-		ext=$(printf '%s' "${arg##*.}" | tr '[:upper:]' '[:lower:]')
-		if [ "$ext" != "3dsx" ]; then
-			echo "3dsx: not a .3dsx file: '$arg'" >&2
-			return 1
-		fi
-		printf '%s\n' "$arg"
-	else
-		echo "3dsx: no such file or directory: '$arg'" >&2
-		return 1
-	fi
-}
-
-send3dsx() {
-	if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
-		echo "Usage: send3dsx [file.3dsx | directory]"
-		echo "  (no arg)    send the most recent *.3dsx in the current directory"
-		echo "  directory   send the most recent *.3dsx in it (non-recursive)"
-		echo "  file.3dsx   send that specific file"
-		echo "Retries via 3dslink until the transfer succeeds."
-		return 0
-	fi
-	local target result=1
-	target=$(_resolve3dsx "${1:-.}") || return 1
-	echo "Sending: $target"
-	while [ $result -ne 0 ] ; do
-	        command 3dslink "$target"
-		result=$?
-	done
-}
-
-brew() {
-	if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
-		echo "Usage: brew [file.3dsx | directory]"
-		echo "  (no arg)    launch the most recent *.3dsx in the current directory"
-		echo "  directory   launch the most recent *.3dsx in it (non-recursive)"
-		echo "  file.3dsx   launch that specific file"
-		echo "Runs the .3dsx in the azahar emulator."
-		return 0
-	fi
-	local target
-	target=$(_resolve3dsx "${1:-.}") || return 1
-	echo "Launching: $target"
-	azahar "$target"
-}
-
-# Override 3dslink to route through send3dsx (which itself uses `command 3dslink`,
-# so no recursion). Args after the alias are appended, e.g. `3dslink ~/builds`.
-alias 3dslink='echo "redirecting to send3dsx" && send3dsx'
-
-ocrCatala() {
-    local input="$1"
-    local output="${input%.*}"
-    if [[ -f "${output}.txt" ]]; then
-        echo "Output file '${output}.txt' already exists. Overwrite? [y/N] "
-        read -r answer
-        [[ "$answer" =~ ^[Yy]$ ]] || return 1
-    fi
-    tesseract "$input" "$output" -l cat
-}
-
-claudeSessions() { #optional arg: restrict to a specific ~/.claude/projects/<encoded> dir instead of all projects
-    local dir="${1:-$HOME/.claude/projects/}"
-    find "$dir" -name "*.jsonl" -printf "%T@ %Tc %p\n" | sort -rn | awk '{$1=""; print NR". "$0}' | tac | grep -v "/subagents/"
-}
-
-claudeResume() { #skip permissions by default!
-    local index=""
-    local claude_args=()
-    for arg in "$@"; do
-        if [[ -z "$index" && "$arg" =~ ^[0-9]+$ ]]; then
-            index="$arg"
-        else
-            claude_args+=("$arg")
-        fi
-    done
-
-    if [[ -z "$index" ]]; then
-        echo "Usage: claudeResume <index> [claude flags...]"
-        return 1
-    fi
-
-    local line=$(find ~/.claude/projects/ -name "*.jsonl" -printf "%T@ %p\n" | sort -rn | sed -n "${index}p")
-    local filepath="${line##* }"
-
-    if [[ -z "$filepath" ]]; then
-        echo "No session found at index $index"
-        return 1
-    fi
-
-    local uuid=$(basename "$filepath" .jsonl)
-    local encoded=$(basename "$(dirname "$filepath")")
-
-    local project_dir=$(python3 - "$encoded" <<'EOF'
-import os, sys
-
-def find_path(encoded):
-    parts = encoded.lstrip('-').split('-')
-
-    def reconstruct(parts, current_path):
-        if not parts:
-            return current_path
-        try:
-            entries = [e for e in os.listdir(current_path) if os.path.isdir(os.path.join(current_path, e))]
-        except (PermissionError, FileNotFoundError):
-            return None
-        for entry in sorted(entries):
-            entry_parts = entry.replace('_', '-').split('-')
-            n = len(entry_parts)
-            if parts[:n] == entry_parts:
-                result = reconstruct(parts[n:], os.path.join(current_path, entry))
-                if result is not None:
-                    return result
-        return None
-
-    return reconstruct(parts, '/')
-
-print(find_path(sys.argv[1]) or "")
-EOF
-)
-
-    echo "Session : $uuid"
-    echo "Project : $project_dir"
-
-    if [[ -n "$project_dir" && -d "$project_dir" ]]; then
-        cd "$project_dir" && claude "${claude_args[@]}" --dangerously-skip-permissions --resume "$uuid"
-    else
-        echo "Error: could not resolve project directory for: $encoded"
-        return 1
-    fi
-}
-
-claudeQuick() { #resumes the latest session from the ~/porqueries/claudeQuick project; creates the folder and starts a fresh session the first time
-    local project_dir=~/porqueries/claudeQuick
-    local encoded=$(echo "$project_dir" | sed 's/[\/_]/-/g')
-    local sessions_dir="$HOME/.claude/projects/$encoded"
-    local filepath=""
-    [[ -d "$sessions_dir" ]] && filepath=$(claudeSessions "$sessions_dir" | tail -1 | awk '{print $NF}')
-
-    mkdir -p "$project_dir" && cd "$project_dir" || return 1
-
-    if [[ -z "$filepath" ]]; then
-        echo "No claudeQuick sessions yet, starting a new one in $project_dir"
-        claude --dangerously-skip-permissions
-        return
-    fi
-
-    local uuid=$(basename "$filepath" .jsonl)
-    claude --dangerously-skip-permissions --resume "$uuid"
-}
-claudePick() { #fzf over ALL sessions of all projects; star/rename/note them (kept in ~/.config/claudePick/sessions.tsv, transcripts never touched). --starred opens the starred view. skip permissions by default like claudeResume!
-    local view=all
-    [[ "$1" == "--starred" ]] && { view=starred; shift; }
-    local sel
-    sel=$(claudePick.py pick --view "$view") || return
-    local cwd="${sel%%$'\t'*}" uuid="${sel##*$'\t'}"
-
-    echo "Session : $uuid"
-    echo "Project : $cwd"
-    if [[ ! -d "$cwd" ]]; then
-        read -q "?Project dir no longer exists. Resume from $PWD instead? [y/N] " || { echo; return 1; }
-        echo
-        cwd=$PWD
-    fi
-    cd "$cwd" && claude "$@" --dangerously-skip-permissions --resume "$uuid"
-}
-alias claudeStarred='claudePick --starred'
-
-ocrEnglish() {
-    local input="$1"
-    local output="${input%.*}"
-    if [[ -f "${output}.txt" ]]; then
-        echo "Output file '${output}.txt' already exists. Overwrite? [y/N] "
-        read -r answer
-        [[ "$answer" =~ ^[Yy]$ ]] || return 1
-    fi
-    tesseract "$input" "$output" -l eng
-}
-
-git() {
-    if [[ $1 == "clone" ]]; then
-	shift
-        command git clone --recursive "$@"
-    else
-        command git "$@"
-    fi
 }
 
 function mountTemp(){
@@ -348,20 +75,6 @@ function hex2string () {
   fi
 }
 
-windowinfo() {
-    sleep 1
-    local wid pid
-    wid=$(xdotool getactivewindow)
-    pid=$(xdotool getwindowpid "$wid" 2>/dev/null)
-    printf "Win ID:  %s\nName:    %s\nPID:     %s\nProcess: %s\nClass:   %s\n" \
-      "$wid" \
-      "$(xdotool getwindowname "$wid")" \
-      "${pid:--}" \
-      "$(ps -p "$pid" -o comm= 2>/dev/null || echo -)" \
-      "$(xprop -id "$wid" WM_CLASS 2>/dev/null | cut -d= -f2)"
-  }
-alias wininfo=windowinfo
-
 7zpassword() {
       if [[ $# -lt 3 ]]; then
           echo "Usage: 7zpassword <archive.7z> <password> <file|dir> [...]"
@@ -372,10 +85,6 @@ alias wininfo=windowinfo
       shift 2
       7z a -p"$password" -mhe=on "$archive" "$@"
   }
-
-printRemotesOfLocalGitRepos() {
-    find -L -maxdepth 5 -type d -name ".git" 2>/dev/null | grep -v "\.cache" | xargs -I{} bash -c 'cd "{}"; cd ..; echo '{}'; git remote -v; echo'
-}
 
 #https://www.linuxfordevices.com/tutorials/linux/extract-compressed-files-custom-command
 extract() {
@@ -444,18 +153,6 @@ contents() {
   else
     echo "'$1' is not a valid file!"
   fi
-}
-
-#https://unix.stackexchange.com/a/163716
-_alarm() {
-  ( \speaker-test --frequency $1 --test sine )&
-  pid=$!
-  \sleep 0.${2}s
-  \kill -9 $pid
-}
-
-md2pdf() {
-        markdown2pdf -p "$1" -o "${1%.md}.pdf"
 }
 
 # Cherry-pick a commit from the current dotfiles branch onto the "other"
@@ -541,19 +238,6 @@ scripts-share() {
   )
 }
 
-claudeTelegramNotifications() {
-  local file=~/.claude/telegram_notifications_enabled
-  case "$1" in
-    enable)  echo 1 > "$file" && echo 'Claude Telegram notifications enabled' ;;
-    disable) echo 0 > "$file" && echo 'Claude Telegram notifications disabled' ;;
-    "")
-      local state=$(cat "$file" 2>/dev/null)
-      [[ "$state" == "1" ]] && echo 'Claude Telegram notifications: enabled' || echo 'Claude Telegram notifications: disabled'
-      ;;
-    *) echo "Usage: claudeTelegramNotifications [enable|disable]" >&2; return 1 ;;
-  esac
-}
-
 #STDERR printed in RED. Example: color ping
 color()(set -o pipefail;"$@" 2> >(sed $'s,.*,\e[31m&\e[m,'>&2))
 
@@ -588,98 +272,27 @@ exe() {
 alias ls="ls --color=auto"
 alias l="ls -sailh"
 alias diff="diff --color"
-alias nautilus='nautilus "$(pwd)"'
 alias dd="dd status=progress"
 alias cp="cp -i"
 alias mv="mv -i"
 alias rm="rm -I"
 alias objdump="objdump -M intel"
 alias chown="chown --preserve-root"
-alias pactree="pactree -c"
 alias file="file -L"
 #alias rm="safe-rm -I" #safe-rm adds itself to the path before the real rm path
 #alias cd=cd -P #not sure what this does
 alias shred="shred -n1 --remove=wipe"
 
-#Init/Start of services and other stuff
-alias starti2c="sudo modprobe i2c-dev"
-alias startnm="sudo systemctl start NetworkManager && nm-applet & disown"
-alias startbt="sudo systemctl start bluetooth"
-
 #Alias/short names
 alias c=cat
 alias py=python
-alias code=codium
 alias sus="systemctl suspend"
 alias poweroff="systemctl poweroff"
 alias lock="loginctl lock-session"
 alias please=sudo
 alias sudo='sudo ' #gigafix de'n claudi perquè funcioni sudo cpProgress i altres alias amb sudo
 alias uefiReboot="systemctl reboot --firmware-setup"
-alias i3-notify=notify-send
-alias soundControl=pavucontrol
-equalizer() { #easyeffects on PipeWire, qpaeq on PulseAudio (each one only works on its own sound server)
-	if pgrep -x pipewire-pulse >/dev/null; then easyeffects "$@"; else qpaeq "$@"; fi
-}
-alias cutter=iaito
-alias podcasts=clementine
-alias wallpaper=nitrogen
-alias blame=praise
-alias gitblame=praise
-alias paint=kolourpaint
-alias ci=citra-qt
-alias homebrew=brew
 alias sl=ls
-alias inputdebug=xev
-alias keyboardtest=xev
-alias notepad=xed
-alias notepad2=mousepad
-alias notepad3=gedit
-alias gimp2=digikam
-alias imageeditor=digikam
-alias imageviewer=geeqie
-alias imageviewer2="feh -r" #mode recursiu
-alias findduplicateimages=czkawka
-alias findduplicateimages2=findimagedupes
-alias removeduplicatefiles=rdfind
-alias torrents=transmission-qt
-alias torrents2=deluge
-alias compositor=picom
-alias mozart=picom
-alias processExplorer=qps
-alias settings=xfce4-settings-manager
-alias settings2=systemsettings
-alias hexeditor=wxHexEditor
-alias hexeditor2=bless
-alias hexeditor3=fhex
-alias hexeditor4=ghex
-alias vnc1=gvncviewer
-alias vnc2=vinagre
-alias vnc3=vncviewer
-alias vnc4=vncdo
-alias vnc5=ultravnc-viewer
-alias vncServer=Xvnc
-alias vncServer2=x11vnc
-alias nintendoFilesystemMount=ninfs
-alias xmplayer=ft2-clone
-alias fasttracker=ft2-clone
-alias logitech=solaar
-alias ndsEmu=desmume
-alias ndsEmu2=melonDS
-alias petitComputer=PTCUtilities.sh
-alias shshSaver=blobsaver
-alias gitgui=gittyup
-alias gitgui2=gitk
-alias topgui=qps
-alias pdfreader=evince
-alias pdfreader2=okular
-pdf() { evince "$@" > /dev/null 2>&1 & disown; }
-md() { okular "$@" > /dev/null 2>&1 & disown; } #if it fails here, decode this base64 and put it in your .zshrc: IyBSZW1vdmUgb2gtbXktenNoJ3MgJ21kJyBhbGlhcyAobWtkaXIgLXApIOKAlCBkZWZpbmVkIGluIGxpYi9kaXJlY3Rvcmllcy56c2gKdW5hbGlhcyBtZCAyPi9kZXYvbnVsbAo=
-alias rssreader=liferea
-alias webbrowser=firefox
-alias webbrowser2=midori
-alias webbrowser3=epiphany
-alias webbrowser4=lynx
 
 #Custom commands/shortcuts
 alias i3config="nano ~/.config/i3/config"
@@ -687,17 +300,7 @@ alias myip="echo Public:;curl https://ipinfo.io/ip;echo;echo Local:;ip a|grep 'i
 alias normalUsers="cat /etc/passwd | grep -vE 'nologin|false' | cut -d: -f1,5 --output-delimiter=' -> '"
 alias livecat="tail -f"
 alias liveless="less +F"
-alias whichPackage="pacman -Qo" #maybe name could be improved? whichPackageFileBelongsTo?
-alias pyenvVersions="ls ~/.pyenv/versions/"
-alias setxkb="setxkbmap es,ru -option grp:alt_shift_toggle"
-alias tojpg="mogrify -format jpg -quality 95"
-alias whiteNoise="cvlc ~/Sounds/03-White-Noise-10min.mp3"
 alias decolorize="sed 's/\x1B\[[0-9;]\{1,\}[A-Za-z]//g'"
-alias fixPacmanKeyring="sudo pacman -S archlinux-keyring"
-alias editPacmanConfigGUI="sudo leafpad /etc/pacman.conf"
-alias pacmanRemoveUnstableRepos="sudo sed -i 's/^\([^#].*\(dkp-libs\|dkp-linux\|pkg\.devkitpro\).*\)$/#\1/' /etc/pacman.conf"
-alias pacmanAddUnstableRepos="sudo sed -i 's/^#\(.*\(dkp-libs\|dkp-linux\|pkg\.devkitpro\).*\)$/\1/' /etc/pacman.conf"
-alias ip2geo=geoiplookup
 alias dotfiles='/usr/bin/git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME'
 alias dfs="dotfiles status"
 alias dfd="dotfiles diff"
@@ -706,66 +309,15 @@ alias dfa="dotfiles add"
 alias dfc="dotfiles commit"
 alias dfp="dotfiles push"
 alias prettyjson="jq . "
-alias citraLog="cat ~/.local/share/citra-emu/log/citra_log.txt"
-alias citraLogDir=~/.local/share/citra-emu/log/
-alias citraDir=~/.local/share/citra-emu/
 alias reloadZsh="source ~/.zshrc"
 alias reload=reloadZsh
-alias brilloBenq="starti2c && sudo ddcutil --bus 4 setvcp 0x10 > /dev/null"
-alias benqvga="starti2c && sudo ddcutil --bus 4 setvcp 0x60 0x1 > /dev/null"
-alias benqhdmi="starti2c && sudo ddcutil --bus 4 setvcp 0x60 0x11 > /dev/null"
-alias benqhdmi2="starti2c && sudo ddcutil --bus 4 setvcp 0x60 0x12 > /dev/null"
-alias brilloAcer="starti2c && sudo ddcutil --bus 10 setvcp 0x10 > /dev/null"
-alias bb=brilloBenq
-alias ba=brilloAcer
-alias cpProgress="rsync -ah --progress"
-alias stdinToClipboard="xclip -selection c"
-alias toclipboard="xclip -selection c"
 alias nanolines="nano -l"
 alias nanowrap="nano -S"
-alias cascos="startbt && cascos.sh" #cascos.sh is a bash script wich does "bluetoothctl connect XX:XX:XX:XX:XX:XX"
-alias pinganillosCasa="startbt && pinganillosCasa.sh"
-alias cascosdisconnect="bluetoothctl disconnect"
-alias btdisconnect="bluetoothctl disconnect"
-alias networkUsage="watch -n1 ifconfig enp33s0"
-alias androidFtp="ftp android@192.168.1.245 -p 2221"
-alias flatpakPackageSizes="flatpak list --columns=size,name|sort -g"
 alias mountNtfsWritePermissionsAllUsers="sudo mount -o user,umask=0000"
 alias mountFatWritePermissionsAllUsers="sudo mount -o user,umask=0000"
 alias umountTemp="sudo umount /mnt/temp"
 alias utemp=umountTemp
-alias localdevices="nmap -sn 192.168.1.1/24 | grep -o '[0-9]\?[0-9]\?[0-9]\.[0-9]\?[0-9]\?[0-9]\.[0-9]\?[0-9]\?[0-9]\.[0-9]\?[0-9]\?[0-9]'"
-alias fakebeep="_alarm 1000 400 >/dev/null"
-alias gits="git status"
-alias gitb="git branch | cat"
-alias gitc="git checkout"
-alias gitd="git diff"
-alias gitdc="git diff --cached"
-alias gitadog="git log --all --decorate --oneline --graph" #CLI branch graph
-alias fixbrillo="sudo ddcutil detect"
-alias fixKvmNetwork="sudo virsh net-start default"
-alias crashes="coredumpctl list"
-alias stophdd="sudo udisksctl power-off -b /dev/sda" #sudo permission in /etc/sudoers allows to execute without passwd
-alias hibernacioNormal="sudo cp -f /etc/systemd/sleep.conf.normal /etc/systemd/sleep.conf" #perquè no rebooteji després d'hibernar
-alias printGitRepoRemotes="find -maxdepth 5 -type d -name ".git" 2>/dev/null | grep -v "\.cache" | xargs -I{} bash -c 'cd {}; cd ..; echo; echo '{}'; git remote -v'"
 alias alaconfig="nano ~/.config/alacritty/alacritty.toml"
 alias secureRm="shred -ufv -n1 --remove=wipe"
-alias pacmanConfig="sudo nano /etc/pacman.conf"
-alias yayConfig="nano ~/.config/yay/config.json"
 alias alacrittyConfig="nano .config/alacritty/alacritty.toml"
-alias gigawin="ssh gigabyte_windows"
-alias citra=azahar
-alias claudeTelegramNotificationsEnable="echo 1 > ~/.claude/telegram_notifications_enabled && echo 'Claude Telegram notifications enabled'"
-alias claudeTelegramNotificationsDisable="echo 0 > ~/.claude/telegram_notifications_enabled && echo 'Claude Telegram notifications disabled'"
-alias checksec2="py /usr/lib/python3.14/site-packages/pwnlib/commandline/checksec.py"
-alias claudeCodeChatRegenerate="python ~/repos/code-chat-viewer/scripts/manager.py"
-alias claudeCodeChatOpen="firefox ~/.CodeChatViewer/CCV-Dashboard.html"
-alias dangerousClaude="claude --dangerously-skip-permissions"
 alias histfileView="awk 'match(\$0,/^: [0-9]+:[0-9]+;/){ split(substr(\$0,3,RLENGTH-3),a,\":\"); printf \": %s:%s;%s\n\", strftime(\"%d/%m/%y %H:%M\",a[1]), a[2], substr(\$0,RLENGTH+1) }' ~/.histfile | less"
-alias claudeResumeLatestSession="claudeResume 1"
-alias tl=toggle_ledvance_plug.py
-alias ts=toggle_shelly_plug.py
-alias uartTag="picocom /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0 --baud 76800"
-alias uartC6="picocom /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_98:A3:16:96:A5:BC-if00 --baud 115200"
-alias kennyLabelMaker="cargo run --manifest-path ~/projects/KennyLabelMakerZpl/Cargo.toml --bin kenny-label-maker"
-alias otpHetznerYubikeyPersonal="ykman oath accounts code Hetzner"
