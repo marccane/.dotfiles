@@ -17,6 +17,10 @@
 # install.sh skips both and prints them, to be installed by hand. The distro
 # files' packages are installed with the full tier.
 #
+# Files a command needs that aren't in the repo (a sound, ...) are listed as
+#   #@ <path under ~> <sha1> <url>
+# and install.sh downloads the ones missing.
+#
 #| commands                                 | arch           | debian          |
 #|------------------------------------------|----------------|-----------------|
 #| git (dotfiles, df-share, scripts-share)  | git            | git             |

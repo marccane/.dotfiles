@@ -15,6 +15,8 @@
 #   4. sets the commit identity of ~/.dotfiles (repo-local, so the dotfiles alias can commit)
 #   5. installs the packages the tier's aliases use, from the tables at the top of
 #      the alias files (apt and pacman only; AUR packages are listed, not installed)
+#   6. downloads the files the tier's aliases use (the #@ lines at the top of the
+#      alias files), when missing, e.g. the sound of whiteNoise
 #
 # Tiers (see the top of ~/.aliases): internal = zsh and terminal only, basic = +
 # everyday software (git, okular, firefox, mpv, ...), full = everything.
@@ -291,11 +293,42 @@ install_tier_packages() {
 	return $rc
 }
 
+# --- 6. files the tier's aliases use ------------------------------------------
+# Each alias file lists them at its top: #@ <path under ~> <sha1> <url>
+sha1_of() {
+	if has sha1sum; then sha1sum "$1" | cut -d' ' -f1
+	else shasum -a 1 "$1" | cut -d' ' -f1
+	fi
+}
+
+download_tier_files() {
+	local f path sum url dest rc=0
+	while read -r path sum url; do
+		dest="$HOME/$path"
+		[ -e "$dest" ] && continue
+		if [ "$DRY_RUN" = 1 ]; then say "Would download ~/$path from $url"; continue; fi
+		say "Downloading ~/$path"
+		mkdir -p "$(dirname "$dest")"
+		# Into a .partial file first, so a dropped connection leaves nothing half done.
+		if ! curl -fL --retry 3 --progress-bar -o "$dest.partial" "$url"; then
+			warn "Could not download $url"; rm -f "$dest.partial"; rc=1; continue
+		fi
+		if [ "$(sha1_of "$dest.partial")" != "$sum" ]; then
+			warn "~/$path: the download from $url has an unexpected checksum; left as $dest.partial"
+			rc=1; continue
+		fi
+		mv "$dest.partial" "$dest"
+	done < <(for f in $(alias_files); do dot show "$BRANCH:$f" 2>/dev/null || true; done |
+		sed -n 's/^#@ *//p')
+	return $rc
+}
+
 install_packages
 setup_dotfiles
 setup_zsh
-# Last, and not fatal: these can be many packages, and the basics are in place already.
+# Last, and not fatal: these can be many packages and files, and the basics are in place already.
 install_tier_packages || warn "Installing the $TIER tier's packages failed; run this script again to retry"
+download_tier_files || warn "Some downloads failed; run this script again to retry"
 
 if [ "$DRY_RUN" = 1 ]; then say "Dry run: nothing changed"; exit 0; fi
 say "Done. Open a new terminal (or run: exec zsh)."

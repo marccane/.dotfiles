@@ -12,7 +12,8 @@ The aliases come in tiers, and a machine gets the alias files of its tier plus t
 - `full`: + `.aliases.full`, everything else (emulators, hex editors, VNC, OCR, ...)
 
 `.aliases.arch` and `.aliases.debian` hold what differs between distros; `.zshrc` loads the one for
-the distro it runs on. The packages each file needs are in a table at its top.
+the distro it runs on. The packages each file needs are in a table at its top, and the files
+it needs that aren't in the repo (the white noise sound) in `#@` lines, which the script downloads.
 
 ```
 curl -fsSL https://raw.githubusercontent.com/marccane/.dotfiles/master/install.sh | bash
