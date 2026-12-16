@@ -602,15 +602,13 @@ alias file="file -L"
 alias shred="shred -n1 --remove=wipe"
 
 #Init/Start of services and other stuff
-alias starti2c="sudo modprobe i2c-dev"
 alias startnm="sudo systemctl start NetworkManager && nm-applet & disown"
-alias startbt="sudo systemctl start bluetooth"
 
 #Alias/short names
 alias c=cat
 alias py=python
 alias code=codium
-alias sus="systemctl suspend"
+alias sus="/home/markus/.scripts/prio/systemctl suspend"
 alias poweroff="systemctl poweroff"
 alias lock="loginctl lock-session"
 alias please=sudo
@@ -712,11 +710,11 @@ alias citraLogDir=~/.local/share/citra-emu/log/
 alias citraDir=~/.local/share/citra-emu/
 alias reloadZsh="source ~/.zshrc"
 alias reload=reloadZsh
-alias brilloBenq="starti2c && sudo ddcutil --bus 4 setvcp 0x10 > /dev/null"
-alias benqvga="starti2c && sudo ddcutil --bus 4 setvcp 0x60 0x1 > /dev/null"
-alias benqhdmi="starti2c && sudo ddcutil --bus 4 setvcp 0x60 0x11 > /dev/null"
-alias benqhdmi2="starti2c && sudo ddcutil --bus 4 setvcp 0x60 0x12 > /dev/null"
-alias brilloAcer="starti2c && sudo ddcutil --bus 10 setvcp 0x10 > /dev/null"
+alias brilloBenq="ddcutil --bus 4 setvcp 0x10 > /dev/null"
+alias benqvga="ddcutil --bus 4 setvcp 0x60 0x1 > /dev/null"
+alias benqhdmi="ddcutil --bus 4 setvcp 0x60 0x11 > /dev/null"
+alias benqhdmi2="ddcutil --bus 4 setvcp 0x60 0x12 > /dev/null"
+alias brilloAcer="ddcutil --bus 10 setvcp 0x10 > /dev/null"
 alias bb=brilloBenq
 alias ba=brilloAcer
 alias cpProgress="rsync -ah --progress"
@@ -724,8 +722,8 @@ alias stdinToClipboard="xclip -selection c"
 alias toclipboard="xclip -selection c"
 alias nanolines="nano -l"
 alias nanowrap="nano -S"
-alias cascos="startbt && cascos.sh" #cascos.sh is a bash script wich does "bluetoothctl connect XX:XX:XX:XX:XX:XX"
-alias pinganillosCasa="startbt && pinganillosCasa.sh"
+alias cascos="cascos.sh" #cascos.sh is a bash script wich does "bluetoothctl connect XX:XX:XX:XX:XX:XX"
+alias pinganillosCasa="pinganillosCasa.sh"
 alias cascosdisconnect="bluetoothctl disconnect"
 alias btdisconnect="bluetoothctl disconnect"
 alias networkUsage="watch -n1 ifconfig enp33s0"
@@ -743,7 +741,7 @@ alias gitc="git checkout"
 alias gitd="git diff"
 alias gitdc="git diff --cached"
 alias gitadog="git log --all --decorate --oneline --graph" #CLI branch graph
-alias fixbrillo="sudo ddcutil detect"
+alias fixbrillo="ddcutil detect"
 alias fixKvmNetwork="sudo virsh net-start default"
 alias crashes="coredumpctl list"
 alias stophdd="sudo /usr/bin/udisksctl power-off -b /dev/disk/by-id/ata-WDC_WD5000AAVS-00ZTB0_WD-WCASU4767506" #sudo permission in /etc/sudoers allows to execute without passwd
