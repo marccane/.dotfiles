@@ -146,7 +146,7 @@ compdef _dotfiles_complete dotfiles
 	local -A by_host=(
 		portege 214
 	)
-	local -a palette=(39 44 118 220 214 203 205 171 141 250)
+	local -a palette=(196 226 46 51 33 201)  # red yellow green cyan blue magenta
 	local host=${HOST%%.*} color c
 	color=${by_host[$host]}
 	if [[ -z $color ]]; then
