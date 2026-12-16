@@ -15,7 +15,7 @@ brillo(){
 }
 
 brilloPantalles(){
-	sudo modprobe i2c-dev && bash -c "sudo ddcutil -d 3 setvcp 0x10 $1 && sudo ddcutil -d 1 setvcp 0x10 $1 && sudo ddcutil -d 2 setvcp 0x10 $1"
+	modprobe i2c-dev && bash -c "ddcutil -d 3 setvcp 0x10 $1 && ddcutil -d 1 setvcp 0x10 $1 && ddcutil -d 2 setvcp 0x10 $1"
 }
 
 claudeUsageWatch() {  # no arg lists orgs; pass name substring to select (e.g. personal, troax)
@@ -643,7 +643,7 @@ alias gitc="git checkout"
 alias gitd="git diff"
 alias gitdc="git diff --cached"
 alias gitadog="git log --all --decorate --oneline --graph" #CLI branch graph
-alias fixbrillo="sudo ddcutil detect"
+alias fixbrillo="ddcutil detect"
 alias llistarKvmNetworkClients="sudo virsh net-dhcp-leases default"
 alias infections="libredefender infections -C"
 alias vmsImagesFolder="cd /var/lib/libvirt/images"
