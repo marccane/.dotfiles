@@ -152,7 +152,7 @@ compdef _dotfiles_complete dotfiles
 	if [[ -z $color ]]; then
 		local -i h=0
 		for c in ${(s::)host}; do (( h = (h * 31 + #c) % 65521 )); done
-		color=$palette[h % $#palette + 1]
+		color=${palette[h % $#palette + 1]}
 	fi
 	local new="%F{$color}"
 	PROMPT=${PROMPT/"%{$fg[cyan]%}"/$new}
