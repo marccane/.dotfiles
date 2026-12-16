@@ -138,14 +138,10 @@ root ALL=(ALL:ALL) ALL
 ## Read drop-in files from /etc/sudoers.d
 @includedir /etc/sudoers.d #!!!!Aqui hi ha un %wheel ALL=(ALL) ALL
 
-#Per l'script cascos.sh
-%wheel ALL=(root) NOPASSWD: /usr/bin/systemctl start bluetooth
 #Per iniciar la xarxa virtual kvm perquè no donguin error les VM's
 %wheel ALL=(root) NOPASSWD: /usr/bin/virsh net-start default
 #Per imprimir ZPL amb la zebra
 %wheel ALL=(root) NOPASSWD: /usr/bin/tee /dev/usb/lp0
-#Per canviar el brillo de les pantalles amb ddcutil
-%wheel ALL=(root) NOPASSWD: /usr/bin/modprobe i2c-dev
 #dmesg
 %wheel ALL=(root) NOPASSWD: /usr/bin/dmesg -kw
 

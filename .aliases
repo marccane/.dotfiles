@@ -588,10 +588,7 @@ alias terminalGros=gnome-terminal
 alias cputemperature=sensors
 
 #Init/Start of services and other stuff
-alias starti2c="sudo modprobe i2c-dev"
 alias startnm="sudo systemctl start NetworkManager && nm-applet & disown" #Ja no cal pk s'autoinicia...
-alias startbt="sudo systemctl start bluetooth" #Ja no cal pk s'autoinicia...
-alias startKvmDefaultNetwork="sudo virsh net-start default" #Ja no cal pk s'autoinicia...
 
 #Custom commands/shortcuts
 alias i3config="nano ~/.config/i3/config"
