@@ -18,14 +18,14 @@
 #| xclip (toclipboard, stdinToClipboard)    | xclip          | xclip           |
 #| mpv, thunar, smartctl (no alias)         | mpv thunar smartmontools | mpv thunar smartmontools |
 #
-#@ Sounds/white-noise-10min.ogg 32490191fcccf67703ba41cb337435497297e6b3 https://archive.org/download/TenMinutesOfWhiteNoisePinkNoiseAndBrownianNoise/WhiteNoise.ogg
+#@ Sounds/03-White-Noise-10min.mp3 3af07b81046eedea8aa5a70422619f342575ab72 https://mc2method.org/white-noise/download.php?file=03-White-Noise&length=10
 #
 # claude: Claude Code, from its own installer. claudePick.py and claude_usage.py
 # are personal scripts (~/.scripts, ~/canethings).
 # okular: the extra packages add epub/mobi support (on Arch the other backends are built in).
 # pavucontrol works on PipeWire too, through pipewire-pulse.
-# whiteNoise: 10 min of synthesized white noise, public domain, 8 MB
-# (https://archive.org/details/TenMinutesOfWhiteNoisePinkNoiseAndBrownianNoise).
+# whiteNoise: "White Noise 03" (10 min, 9.6 MB) from https://mc2method.org/white-noise/.
+# Free for personal use only, so it is downloaded from there, not copied anywhere.
 # =============================================================================
 
 claudeSessions() { #optional arg: restrict to a specific ~/.claude/projects/<encoded> dir instead of all projects
@@ -150,7 +150,7 @@ printRemotesOfLocalGitRepos() {
 
 #Alias/short names
 alias soundControl=pavucontrol
-alias whiteNoise="cvlc ~/Sounds/white-noise-10min.ogg"
+alias whiteNoise="cvlc ~/Sounds/03-White-Noise-10min.mp3"
 alias pdfreader=evince
 alias pdfreader2=okular
 pdf() { evince "$@" > /dev/null 2>&1 & disown; }
