@@ -1,1 +1,1 @@
-60hz.sh
+/etc/lightdm/screenlayout.sh

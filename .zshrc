@@ -145,14 +145,15 @@ compdef _dotfiles_complete dotfiles
 () {
 	local -A by_host=(
 		portege 214
+		ArchTorre 141
 	)
-	local -a palette=(39 44 118 220 214 203 205 171 141 250)
+	local -a palette=(226 51 33 201)  # yellow cyan blue magenta
 	local host=${HOST%%.*} color c
 	color=${by_host[$host]}
 	if [[ -z $color ]]; then
 		local -i h=0
 		for c in ${(s::)host}; do (( h = (h * 31 + #c) % 65521 )); done
-		color=$palette[h % $#palette + 1]
+		color=${palette[h % $#palette + 1]}
 	fi
 	local new="%F{$color}"
 	PROMPT=${PROMPT/"%{$fg[cyan]%}"/$new}

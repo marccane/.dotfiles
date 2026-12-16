@@ -290,7 +290,7 @@ alias shred="shred -n1 --remove=wipe"
 #Alias/short names
 alias c=cat
 alias py=python
-alias sus="systemctl suspend"
+alias sus="/home/markus/.scripts/prio/systemctl suspend"
 alias poweroff="systemctl poweroff"
 alias lock="loginctl lock-session"
 alias please=sudo

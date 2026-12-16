@@ -55,7 +55,6 @@
 #| nmap (localdevices)                      | nmap           | nmap            |
 #| virsh (fixKvmNetwork)                    | libvirt        | libvirt-clients |
 #| coredumpctl (crashes)                    | systemd        | systemd-coredump |
-#| udisksctl (stophdd)                      | udisks2        | udisks2         |
 #| ssh (gigawin)                            | openssh        | openssh-client  |
 #| watch (claudeUsageWatch, networkUsage)   | procps-ng      | procps          |
 #| tesseract (ocrCatala, ocrEnglish)        | tesseract tesseract-data-cat tesseract-data-eng | tesseract-ocr tesseract-ocr-cat tesseract-ocr-eng |
@@ -213,9 +212,7 @@ claudeTelegramNotifications() {
 #Command improvements/default parameters
 alias nautilus='nautilus "$(pwd)"'
 #Init/Start of services and other stuff
-alias starti2c="sudo modprobe i2c-dev"
 alias startnm="sudo systemctl start NetworkManager && nm-applet & disown"
-alias startbt="sudo systemctl start bluetooth"
 
 #Alias/short names
 alias code=codium
@@ -285,15 +282,15 @@ alias ip2geo=geoiplookup
 alias citraLog="cat ~/.local/share/citra-emu/log/citra_log.txt"
 alias citraLogDir=~/.local/share/citra-emu/log/
 alias citraDir=~/.local/share/citra-emu/
-alias brilloBenq="starti2c && sudo ddcutil --bus 4 setvcp 0x10 > /dev/null"
-alias benqvga="starti2c && sudo ddcutil --bus 4 setvcp 0x60 0x1 > /dev/null"
-alias benqhdmi="starti2c && sudo ddcutil --bus 4 setvcp 0x60 0x11 > /dev/null"
-alias benqhdmi2="starti2c && sudo ddcutil --bus 4 setvcp 0x60 0x12 > /dev/null"
-alias brilloAcer="starti2c && sudo ddcutil --bus 10 setvcp 0x10 > /dev/null"
+alias brilloBenq="ddcutil --bus 4 setvcp 0x10 > /dev/null"
+alias benqvga="ddcutil --bus 4 setvcp 0x60 0x1 > /dev/null"
+alias benqhdmi="ddcutil --bus 4 setvcp 0x60 0x11 > /dev/null"
+alias benqhdmi2="ddcutil --bus 4 setvcp 0x60 0x12 > /dev/null"
+alias brilloAcer="ddcutil --bus 10 setvcp 0x10 > /dev/null"
 alias bb=brilloBenq
 alias ba=brilloAcer
-alias cascos="startbt && cascos.sh" #cascos.sh is a bash script wich does "bluetoothctl connect XX:XX:XX:XX:XX:XX"
-alias pinganillosCasa="startbt && pinganillosCasa.sh"
+alias cascos="cascos.sh" #cascos.sh is a bash script wich does "bluetoothctl connect XX:XX:XX:XX:XX:XX"
+alias pinganillosCasa="pinganillosCasa.sh"
 alias cascosdisconnect="bluetoothctl disconnect"
 alias btdisconnect="bluetoothctl disconnect"
 alias networkUsage="watch -n1 ifconfig enp33s0"
@@ -301,10 +298,9 @@ alias androidFtp="ftp android@192.168.1.245 -p 2221"
 alias flatpakPackageSizes="flatpak list --columns=size,name|sort -g"
 alias localdevices="nmap -sn 192.168.1.1/24 | grep -o '[0-9]\?[0-9]\?[0-9]\.[0-9]\?[0-9]\?[0-9]\.[0-9]\?[0-9]\?[0-9]\.[0-9]\?[0-9]\?[0-9]'"
 alias fakebeep="_alarm 1000 400 >/dev/null"
-alias fixbrillo="sudo ddcutil detect"
+alias fixbrillo="ddcutil detect"
 alias fixKvmNetwork="sudo virsh net-start default"
 alias crashes="coredumpctl list"
-alias stophdd="sudo udisksctl power-off -b /dev/sda" #sudo permission in /etc/sudoers allows to execute without passwd
 alias hibernacioNormal="sudo cp -f /etc/systemd/sleep.conf.normal /etc/systemd/sleep.conf" #perquè no rebooteji després d'hibernar
 alias gigawin="ssh gigabyte_windows"
 alias citra=azahar
