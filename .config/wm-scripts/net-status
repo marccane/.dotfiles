@@ -1,16 +1,46 @@
 #!/usr/bin/env bash
-# Status line for swaybar / i3bar: a connectivity dot, then the clock.
+# Status line for swaybar / i3bar: a connectivity dot, the battery, then the clock.
 #   green  ● 98ms   replies are fast (under SLOW_MS)
 #   yellow ● 650ms  replies are slow, or the latest probe went unanswered
 #   red    ● ---    no reply for LOST_S seconds: connection lost
+#
+#   BAT 87%         on battery; yellow at BAT_LOW %, red at BAT_CRIT %
+#   BAT 87% ⚡      plugged in (charging, full, or held at a charge limit)
+#   (nothing)       no battery, e.g. a desktop
 #
 # Enable in a bar:  status_command ~/.config/wm-scripts/net-status
 # It pings TARGET once a second (about 15 MB a day of traffic if left running all day).
 TARGET=${NET_STATUS_TARGET:-1.1.1.1}
 SLOW_MS=${NET_STATUS_SLOW_MS:-400}
 LOST_S=${NET_STATUS_LOST_S:-3}
+BAT_LOW=${NET_STATUS_BAT_LOW:-20}
+BAT_CRIT=${NET_STATUS_BAT_CRIT:-10}
 
 GREEN='#50fa7b' YELLOW='#f1fa8c' RED='#ff5555'
+
+# Sets $bat to the battery block (with its leading comma), or to nothing when the
+# machine has no battery. With several batteries it shows their average.
+battery() {
+	local b pct status sum=0 n=0 on_battery=0 text color=
+	bat=
+	for b in /sys/class/power_supply/BAT*; do
+		read -r pct 2>/dev/null < "$b/capacity" || continue
+		read -r status 2>/dev/null < "$b/status"
+		(( sum += pct, n++ ))
+		[[ $status == Discharging ]] && on_battery=1
+	done
+	(( n )) || return
+	(( pct = sum / n ))
+	if (( on_battery )); then
+		text="BAT $pct%"
+		if (( pct <= BAT_CRIT )); then color=$RED
+		elif (( pct <= BAT_LOW )); then color=$YELLOW
+		fi
+	else
+		text="BAT $pct% ⚡"
+	fi
+	printf -v bat ',{"full_text":"%s"%s}' "$text" "${color:+,\"color\":\"$color\"}"
+}
 
 # ping -O reports "no answer yet" for each probe that got no reply, so a dead link
 # shows within a second or two. ping exits when there's no route at all (e.g. the
@@ -46,6 +76,7 @@ while :; do
 	else
 		color=$GREEN text="● ${rtt}ms"
 	fi
+	battery
 	printf -v clock '%(%Y-%m-%d %X)T' -1
-	printf ',[{"full_text":"%s","color":"%s"},{"full_text":"%s"}]\n' "$text" "$color" "$clock" 2>/dev/null || exit
+	printf ',[{"full_text":"%s","color":"%s"}%s,{"full_text":"%s"}]\n' "$text" "$color" "$bat" "$clock" 2>/dev/null || exit
 done
