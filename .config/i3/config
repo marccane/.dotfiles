@@ -500,9 +500,13 @@ exec --no-startup-id xset s 480 dpms 600 600 600
 # disable power saving (for example if using xscreensaver)
 #exec --no-startup-id xset -dpms
 
-# use xautolock to use autosuspend rules for mobile devices
-# https://wiki.archlinux.org/title/Session_lock#xautolock
-exec --no-startup-id xautolock -time 1 -locker "i3lock -detectsleep"
+# Lock with blur-lock after the X screensaver timeout (480 s idle, see `xset q`) and before
+# every suspend or lid close. --nofork lets xss-lock wait for the unlock, and
+# --transfer-sleep-lock holds the suspend until i3lock has locked the screen.
+# (The old `xautolock -locker "i3lock -detectsleep"` never locked: i3lock read -detectsleep
+# as its own options and exited with "color is invalid".)
+# https://wiki.archlinux.org/title/Session_lock#xss-lock
+exec --no-startup-id xss-lock --transfer-sleep-lock -- ~/.config/i3/scripts/blur-lock --nofork
 
 # xscreensaver
 # https://www.jwz.org/xscreensaver
