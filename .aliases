@@ -689,5 +689,3 @@ alias stm32cubeprogrammer="~/.STMicroelectronics/STM32Cube/STM32CubeProgrammer/b
 # Unified build wrapper: real make when there is a Makefile, otherwise the
 # project's own build (pio / cmake / CreateTarget). See ~/.scripts/make.
 alias make="$HOME/.scripts/make"
-# Bare git repo for tracking dotfiles/documents across ~ and ~/aio
-alias docs='git --git-dir=$HOME/aio/.documents_bare_repo --work-tree=$HOME'

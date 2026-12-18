@@ -62,12 +62,10 @@ The Bash tool runs **zsh** with the user's aliases and functions loaded: about 4
   - `gp`, `ggpush`, `gpf`, `gpf!`, `gpsup`, `gpoat`, `dfp`, and `pushTestDelsTagsJarToWindowsVM`.
 - Destructive: `gpristine`, `gwipe`, `grhh`, `groh`, `gbgD`, `gclean`, `gwip`/`gunwip`.
 
-**Git repos that `git rev-parse` can't see.** These are bare repos with work tree `$HOME`. Check them before saying a file "isn't in git". Run `ls-files` from `$HOME`, because it only lists files under cwd.
+**Git repos that `git rev-parse` can't see.** `dotfiles` is a bare repo with work tree `$HOME`. Check it before saying a file "isn't in git". Run `ls-files` from `$HOME`, because it only lists files under cwd.
 - `dotfiles` = `/usr/bin/git --git-dir=$HOME/.dotfiles/ --work-tree=$HOME` (branch `feina`).
   - It tracks `~/.aliases`, `~/.zshrc`, and this file.
   - The user often has their own uncommitted hunks there; commit only your own.
-- `docs` = `git --git-dir=$HOME/aio/.documents_bare_repo --work-tree=$HOME` (branch `main`, `showUntrackedFiles=no`).
-  - It tracks only selected documents under `~/aio`.
 - `~/.claude/projects` is an ordinary git repo. The user commits it in bulk with `pushClaudeProjects`, so don't commit memory edits there.
 
 **zsh quirks**

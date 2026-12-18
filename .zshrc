@@ -152,14 +152,12 @@ autoload -Uz compinit
 compinit
 # End of lines added by compinstall
 
-# Tab-completion for the bare-repo aliases (docs, dotfiles).
+# Tab-completion for the bare-repo alias dotfiles.
 # zsh's _git finds the repo by running plain `git` from the current dir, which
-# fails for these aliases (there is no .git under $HOME). So we wrap _git and
+# fails for this alias (there is no .git under $HOME). So we wrap _git and
 # export GIT_DIR/GIT_WORK_TREE for the duration of completion only — this is
 # scoped to the completer, it does not leak into the interactive shell.
-_docs_complete()     { local -x GIT_DIR="$HOME/aio/.documents_bare_repo" GIT_WORK_TREE="$HOME"; _git }
-_dotfiles_complete() { local -x GIT_DIR="$HOME/.dotfiles"                 GIT_WORK_TREE="$HOME"; _git }
-compdef _docs_complete docs
+_dotfiles_complete() { local -x GIT_DIR="$HOME/.dotfiles" GIT_WORK_TREE="$HOME"; _git }
 compdef _dotfiles_complete dotfiles
 
 #PROMPT='%m:%1~ %n%#'
