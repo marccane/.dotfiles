@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Lock with an opaque screen: LOGO centred on every monitor over a white background.
+# i3lock draws its image once from the top-left of the whole X screen, so the image is
+# built for the current monitor layout and cached per layout (and per logo version).
+# Without the logo it falls back to plain black. Extra arguments go to i3lock
+# (xss-lock calls this with --nofork, $mod+l without).
+
+LOGO=~/.config/i3/lock-logo.png   # not in git, copy it there by hand
+BG='#ffffff'
+LOGO_FRACTION=2                   # logo width = monitor width / LOGO_FRACTION
+CACHE=~/.cache/logo-lock
+
+# one "w h x y" line per monitor, from e.g. " 0: +*DP-1-1 1920/598x1080/336+1920+0  DP-1-1"
+layout=$(xrandr --listmonitors | sed -nE 's|.* ([0-9]+)/[0-9]+x([0-9]+)/[0-9]+\+([0-9]+)\+([0-9]+) .*|\1 \2 \3 \4|p')
+if [[ -z $layout || ! -r $LOGO ]]; then
+    exec i3lock -c 000000 "$@"
+fi
+
+img="$CACHE/$({ echo "$layout"; stat -c %Y "$LOGO"; } | md5sum | cut -c1-12).png"
+if [[ ! -s $img ]]; then
+    mkdir -p "$CACHE"
+    W=0 H=0 ops=()
+    while read -r w h x y; do
+        (( x + w > W )) && W=$((x + w))
+        (( y + h > H )) && H=$((y + h))
+        ops+=( '(' -size "${w}x${h}" "xc:$BG" '(' "$LOGO" -resize "$((w / LOGO_FRACTION))x" ')'
+               -gravity center -composite ')' -gravity northwest -geometry "+$x+$y" -composite )
+    done <<< "$layout"
+    tmp="$img.tmp.$$.png"
+    if magick -size "${W}x${H}" "xc:$BG" "${ops[@]}" -depth 8 "PNG24:$tmp"; then
+        mv -f "$tmp" "$img"
+    else
+        rm -f "$tmp"
+        exec i3lock -c 000000 "$@"
+    fi
+fi
+
+exec i3lock -i "$img" "$@"

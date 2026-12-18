@@ -294,7 +294,9 @@ bindsym $mod+Shift+e exec ~/.config/i3/scripts/powermenu
 # lock by blurring the screen:
 #bindsym $mod+l exec ~/.config/i3/scripts/blur-lock
 # lock with an opaque black screen:
-bindsym $mod+l exec i3lock -c 000000
+#bindsym $mod+l exec i3lock -c 000000
+# lock with the logo on an opaque white screen (black if ~/.config/i3/lock-logo.png is missing):
+bindsym $mod+l exec ~/.config/i3/scripts/logo-lock
 
 # reload the configuration file
 bindsym $mod+Shift+c reload
@@ -502,13 +504,13 @@ exec --no-startup-id xset s 480 dpms 600 600 600
 # disable power saving (for example if using xscreensaver)
 #exec --no-startup-id xset -dpms
 
-# Lock with an opaque black i3lock after the X screensaver timeout (480 s idle, see `xset q`) and before
+# Lock with logo-lock after the X screensaver timeout (480 s idle, see `xset q`) and before
 # every suspend or lid close. --nofork lets xss-lock wait for the unlock, and
 # --transfer-sleep-lock holds the suspend until i3lock has locked the screen.
 # (The old `xautolock -locker "i3lock -detectsleep"` never locked: i3lock read -detectsleep
 # as its own options and exited with "color is invalid".)
 # https://wiki.archlinux.org/title/Session_lock#xss-lock
-exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock -c 000000 --nofork
+exec --no-startup-id xss-lock --transfer-sleep-lock -- ~/.config/i3/scripts/logo-lock --nofork
 
 # xscreensaver
 # https://www.jwz.org/xscreensaver

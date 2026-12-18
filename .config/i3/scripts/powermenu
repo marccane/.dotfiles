@@ -118,7 +118,7 @@ menu=(
   [ Reboot]="systemctl reboot"
   [ Suspend]="systemctl suspend"
   [ Hibernate]="systemctl hibernate"
-  [ Lock]="i3lock -c 000000"
+  [ Lock]="~/.config/i3/scripts/logo-lock"
   [ Logout]="i3-msg exit"
   [ Cancel]=""
 )
