@@ -138,8 +138,6 @@ root ALL=(ALL:ALL) ALL
 ## Read drop-in files from /etc/sudoers.d
 @includedir /etc/sudoers.d #!!!!Aqui hi ha un %wheel ALL=(ALL) ALL
 
-#Per iniciar la xarxa virtual kvm perquè no donguin error les VM's
-%wheel ALL=(root) NOPASSWD: /usr/bin/virsh net-start default
 #Per imprimir ZPL amb la zebra
 %wheel ALL=(root) NOPASSWD: /usr/bin/tee /dev/usb/lp0
 #dmesg
@@ -156,3 +154,5 @@ root ALL=(ALL:ALL) ALL
 #Per l'script backupSeagate1tb.sh: desmuntar i tancar el disc xifrat al final sense contrasenya
 %wheel ALL=(root) NOPASSWD: /usr/bin/umount /mnt/seagate1tb
 %wheel ALL=(root) NOPASSWD: /usr/bin/cryptsetup close seagate1tb
+%wheel ALL=(ALL) ALL
+Defaults timestamp_timeout=30
