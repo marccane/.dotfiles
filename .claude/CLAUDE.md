@@ -4,6 +4,17 @@
 
 Never execute commands with `sudo`. If a command requires elevated privileges, tell the user the exact command to run and let them execute it themselves.
 
+## Firewall (nftables, ArchTorre)
+
+This machine drops incoming connections by default. `/etc/nftables.conf` (table `inet filter`, input `policy drop`) allows only ssh, loopback, ICMP and established/related traffic. Anything else from another host is rejected as admin-prohibited or times out. Localhost always works, so a server that answers `curl localhost` and fails from the phone/LAN/another box is the firewall, not the app. Outbound is unrestricted; forward is `policy drop` (matters for VMs/containers/IP forwarding).
+
+- Whenever a task needs an inbound connection from another host (dev server tested from another device, LAN service, reverse shell/callback, UDP discovery…), give the user the rule to open that port up front, before any debugging. `nft` needs root, so per the sudo rule the user runs it:
+  - Temporary: `sudo nft insert rule inet filter input tcp dport <PORT> accept comment "<why>"` (`udp dport` for UDP). Use `insert`, not `add`: `add` appends after the reject rule and has no effect.
+  - Remove when done: `sudo nft -a list chain inet filter input` to see handles, then `sudo nft delete rule inet filter input handle <N>`.
+  - Permanent: add `tcp dport <PORT> accept comment "<why>"` next to the ssh line in `/etc/nftables.conf`, then `sudo systemctl restart nftables`. That restart (and a reboot) drops every temporary rule.
+- The server must also bind to `0.0.0.0`/the LAN address, not just `127.0.0.1`.
+- `systemctl status nftables` shows `inactive (dead)`. That is normal: it's a oneshot that loads the ruleset at boot. `nft list ruleset` fails without root; `lsmod | grep nft_` shows the rules are loaded.
+
 ## Git
 
 Commit finished work automatically, on the default branch, without asking first and without opening a feature branch. Match the repository's existing commit message style.
