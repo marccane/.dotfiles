@@ -4,6 +4,25 @@
 
 Never execute commands with `sudo`. If a command requires elevated privileges, tell the user the exact command to run and let them execute it themselves.
 
+## Firewall (firewalld)
+
+This machine runs **firewalld** (backend iptables-nft), not `nftables.service`. That unit is disabled and `/etc/nftables.conf` is the unused stock file: ignore it, and never suggest raw `nft` rules, because firewalld owns the ruleset and flushes it on reload.
+
+Incoming connections from other hosts are rejected unless their zone allows them; the client sees "No route to host" or a timeout. Localhost always works, so a server that answers `curl localhost` and fails from the phone/LAN/another box is the firewall, not the app. Outbound is unrestricted.
+
+Zones (checked 2026-12-19):
+
+- `public` (default): the wired LAN (`enp0s13f0u1u4u4`, through the USB dock), the WireGuard `wg0-client-cane`, and any interface with no zone of its own (e.g. `wlan0`). Allows only ssh, dhcpv6-client, ipp-client and mdns.
+- `libvirt`: `virbr0`. VM traffic is forwarded freely, but connections from a VM to the host itself only reach dhcp, dns, ssh, tftp, ipp, ipp-client, mdns and ICMP. A VM reaching a server on the host needs the port opened in this zone.
+
+Whenever a task needs an inbound connection from another host or a VM (dev server tested from another device, LAN service, reverse shell/callback, UDP discovery…), give the user the command to open that port up front, before any debugging. `firewall-cmd` changes need root, so per the sudo rule the user runs them:
+
+- Temporary: `sudo firewall-cmd --zone=public --add-port=<PORT>/tcp --timeout=1h` (`/udp` for UDP, `--zone=libvirt` for connections from the VMs). Without `--timeout` it lasts until `firewall-cmd --reload` or a reboot.
+- Remove early: `sudo firewall-cmd --zone=public --remove-port=<PORT>/tcp`.
+- Permanent: `sudo firewall-cmd --permanent --zone=public --add-port=<PORT>/tcp`, then `sudo firewall-cmd --reload`.
+- The server must also bind to `0.0.0.0`/the LAN address, not just `127.0.0.1`.
+- Checking state: `firewall-cmd --get-active-zones` and `--get-default-zone` work without root, but `--list-all` fails with "Authorization failed" (polkit, at least over ssh). The zone files in `/etc/firewalld/zones/*.xml` are world-readable and show the permanent config. Temporary rules only show in `sudo firewall-cmd --list-all --zone=<zone>`.
+
 ## Git
 
 Commit finished work automatically, on the default branch, without asking first and without opening a feature branch. Match the repository's existing commit message style.
