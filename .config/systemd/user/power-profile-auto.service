@@ -1,0 +1,12 @@
+[Unit]
+Description=Power profile from power source (AC: performance, battery: balanced, low battery: power-saver)
+After=dbus.socket
+
+[Service]
+Type=simple
+ExecStart=%h/.config/i3/scripts/power-profile-auto
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Set the power-profiles-daemon profile from the power source:
+#   on AC                   -> performance
+#   on battery              -> balanced
+#   on battery, <= LOW %    -> power-saver (back to balanced only at >= LOW+5 %)
+# It switches only when that wanted profile changes, so a profile picked by hand
+# ($mod+Shift+p) stays until the next plug/unplug or low-battery crossing.
+# Runs as the systemd user service power-profile-auto.service. Reacts to UPower
+# events and re-checks every 60 s; a refused switch (no active session yet,
+# polkit) is retried at the next check.
+
+LOW=20
+HYST=5
+
+UP=org.freedesktop.UPower
+last=""
+
+wanted() {
+    local on_batt pct
+    on_batt=$(busctl get-property $UP /org/freedesktop/UPower $UP OnBattery) || return 1
+    if [ "$on_batt" != "b true" ]; then
+        echo performance
+        return
+    fi
+    pct=$(busctl get-property $UP /org/freedesktop/UPower/devices/DisplayDevice $UP.Device Percentage) || return 1
+    pct=${pct#d }
+    pct=${pct%%.*}
+    if [ "$pct" -le "$LOW" ] || { [ "$last" = power-saver ] && [ "$pct" -lt $((LOW + HYST)) ]; }; then
+        echo power-saver
+    else
+        echo balanced
+    fi
+}
+
+exec 3< <(exec stdbuf -oL upower --monitor)
+
+while :; do
+    if want=$(wanted) && [ "$want" != "$last" ]; then
+        if powerprofilesctl set "$want"; then
+            echo "profile -> $want"
+            last=$want
+        else
+            echo "could not set $want, will retry" >&2
+        fi
+    fi
+    read -r -t 60 _ <&3
+    rc=$?
+    # 0 = event, >128 = timeout; anything else means upower --monitor died
+    if [ $rc -ne 0 ] && [ $rc -le 128 ]; then
+        echo "upower --monitor exited" >&2
+        exit 1
+    fi
+done
