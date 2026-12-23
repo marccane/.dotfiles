@@ -547,7 +547,6 @@ alias unwrap-url="unwrap-url.sh -v -c"
 alias url-unwrap="unwrap-url.sh -v -c"
 
 #Alias/short names
-alias c=cat
 alias py=python
 alias code=codium
 alias sus="systemctl suspend"
