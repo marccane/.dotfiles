@@ -480,6 +480,28 @@ function watchIddev {
 	while :; do clear; iddev; sleep ${1:-5}; done
 }
 
+# Each file in ~/txts/links is a hardlink to the live file elsewhere (one-way backup into the txts repo).
+# Tools that save through a temp file + rename (Claude Code Edit/Write, sed -i, ...) replace the live
+# file with a new one and silently leave the txts copy behind. pushTxts runs this check at the end.
+checkTxtsLinks() {
+    local broken
+    broken=$(find ~/txts/links -type f -links 1)
+    [ -z "$broken" ] && return 0
+    printf '\n'
+    printf '\e[1;97;41m  %-70s\e[0m\n' "" \
+        "!!! WARNING: BROKEN HARDLINKS IN ~/txts/links !!!" "" \
+        "These files have only 1 link, so the txts copy no longer follows" \
+        "the live file and the backup is going stale:" ""
+    printf '%s\n' "$broken" | while IFS= read -r f; do
+        printf '\e[1;97;41m    %-68s\e[0m\n' "$f"
+    done
+    printf '\e[1;97;41m  %-70s\e[0m\n' "" \
+        "Fix: find the live file (plocate -b NAME), make sure it is the" \
+        "newer copy, then:  ln -f LIVE_FILE ~/txts/links/NAME" ""
+    printf '\n'
+    return 1
+}
+
 #STDERR printed in RED. Example: color ping
 color()(set -o pipefail;"$@" 2> >(sed $'s,.*,\e[31m&\e[m,'>&2))
 
@@ -526,6 +548,10 @@ removeTrailingWhitespaces() { #supports multiple files!
         fi
     done
 }
+
+################################################
+#Don't put zsh/bash functions under this comment
+################################################
 
 #Command improvements/default parameters
 alias ls="ls --color=auto"
@@ -650,27 +676,6 @@ alias dfa="dotfiles add"
 alias dfc="dotfiles commit"
 alias dfp="dotfiles push"
 alias pushClaudeProjects="git -C ~/.claude/projects status && git -C ~/.claude/projects add ~/.claude/projects && git -C ~/.claude/projects commit -m "projects" && git -C ~/.claude/projects push"
-# Each file in ~/txts/links is a hardlink to the live file elsewhere (one-way backup into the txts repo).
-# Tools that save through a temp file + rename (Claude Code Edit/Write, sed -i, ...) replace the live
-# file with a new one and silently leave the txts copy behind. pushTxts runs this check at the end.
-checkTxtsLinks() {
-    local broken
-    broken=$(find ~/txts/links -type f -links 1)
-    [ -z "$broken" ] && return 0
-    printf '\n'
-    printf '\e[1;97;41m  %-70s\e[0m\n' "" \
-        "!!! WARNING: BROKEN HARDLINKS IN ~/txts/links !!!" "" \
-        "These files have only 1 link, so the txts copy no longer follows" \
-        "the live file and the backup is going stale:" ""
-    printf '%s\n' "$broken" | while IFS= read -r f; do
-        printf '\e[1;97;41m    %-68s\e[0m\n' "$f"
-    done
-    printf '\e[1;97;41m  %-70s\e[0m\n' "" \
-        "Fix: find the live file (plocate -b NAME), make sure it is the" \
-        "newer copy, then:  ln -f LIVE_FILE ~/txts/links/NAME" ""
-    printf '\n'
-    return 1
-}
 alias pushTxts="git -C ~/txts status && git -C ~/txts add ~/txts && git -C ~/txts commit -m "txts" && git -C ~/txts push && pushClaudeProjects; checkTxtsLinks"
 alias alaconfig="nano ~/.config/alacritty/alacritty.toml"
 alias ft4222devices="lsusb | grep 0403"
