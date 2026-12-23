@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# i3blocks: outside temperature in Girona, from Open-Meteo (no API key).
+# The icon follows the current weather. Click the block to refresh it now.
+# If a fetch fails, the last good value stays up for an hour in grey.
+
+LAT=41.98
+LON=2.82
+URL="https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current=temperature_2m,weather_code,is_day&timezone=Europe%2FMadrid"
+CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/i3blocks-outside-temp.json"
+MAX_STALE=3600
+
+stale=0
+if json=$(curl -fsS --max-time 8 "$URL" 2>/dev/null) && jq -e '.current.temperature_2m' <<<"$json" >/dev/null 2>&1; then
+    printf '%s\n' "$json" >"$CACHE"
+elif [ -f "$CACHE" ] && [ $(( $(date +%s) - $(stat -c %Y "$CACHE") )) -lt "$MAX_STALE" ]; then
+    json=$(<"$CACHE")
+    stale=1
+else
+    printf '<span color="#717171"><span font="FontAwesome">\uf2c9</span> ?</span>\n'
+    exit 0
+fi
+
+read -r temp code is_day < <(jq -r '.current | "\(.temperature_2m) \(.weather_code) \(.is_day)"' <<<"$json")
+
+# WMO weather codes -> FontAwesome 4 glyphs
+case $code in
+    0|1)                       [ "$is_day" = 1 ] && icon=$'\uf185' || icon=$'\uf186' ;;  # sun / moon
+    2|3|45|48)                 icon=$'\uf0c2' ;;  # cloud (also fog)
+    51|53|55|56|57|6?|80|81|82) icon=$'\uf0e9' ;;  # umbrella: drizzle, rain, showers
+    7?|85|86)                  icon=$'\uf2dc' ;;  # snowflake
+    95|96|99)                  icon=$'\uf0e7' ;;  # bolt: thunderstorm
+    *)                         icon=$'\uf2c9' ;;  # thermometer
+esac
+
+if [ "$stale" = 1 ]; then
+    color="#717171"
+elif awk "BEGIN {exit !($temp <= 0)}"; then
+    color="#7fbfff"
+elif awk "BEGIN {exit !($temp >= 32)}"; then
+    color="orange"
+else
+    color="#ffffff"
+fi
+
+printf '<span color="%s"><span font="FontAwesome">%s</span> %s°</span>\n' "$color" "$icon" "$temp"
