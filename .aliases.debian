@@ -9,10 +9,25 @@
 #| checksec                                 | -              | checksec        |
 # =============================================================================
 
-pkginfo() { #installed package's details, then the installed packages that depend on it
-	dpkg -s "$1"
-	echo "#########################"
-	apt-cache rdepends --installed "$1"
+pkginfo() { #pkginfo PKG...: each installed package's details, then the installed packages that depend on it
+	(( $# )) || { echo "usage: pkginfo PACKAGE..." >&2; return 1; }
+	local pkg title width=${COLUMNS:-80} pkgColor subColor reset
+	(( width > 0 )) || width=80
+	[[ -t 1 ]] && pkgColor=$'\e[1;36m' subColor=$'\e[1;33m' reset=$'\e[0m'
+	local first=1
+	for pkg in "$@"; do
+		(( first )) || printf '\n\n'
+		first=0
+		title="━━━ $pkg "
+		print -r -- "$pkgColor${(r:width::━:)}$reset"
+		print -r -- "$pkgColor${(r:width::━:)title}$reset"
+		print -r -- "$pkgColor${(r:width::━:)}$reset"
+		dpkg -s "$pkg"
+		title="─── $pkg is required by "
+		print -r -- "$subColor${(r:width::─:)title}$reset"
+		echo
+		apt-cache rdepends --installed "$pkg"
+	done
 }
 
 alias whichPackage="dpkg -S" #which package a file belongs to
