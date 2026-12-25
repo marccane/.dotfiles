@@ -20,7 +20,6 @@
 #| setxkbmap (setxkb)                       | xorg-setxkbmap | x11-xkb-utils   |
 #| xdotool, xprop (windowinfo)              | xdotool xorg-xprop | xdotool x11-utils |
 #| xed, mousepad, gedit (notepad*)          | xed mousepad gedit | mousepad gedit |
-#| digikam (gimp2, imageeditor)             | digikam        | digikam         |
 #| geeqie, feh (imageviewer*)               | geeqie feh     | geeqie feh      |
 #| czkawka (findduplicateimages)            | aur:czkawka-gui-bin | czkawka-gui |
 #| findimagedupes, rdfind                   | aur:findimagedupes rdfind | findimagedupes rdfind |
@@ -234,8 +233,6 @@ alias keyboardtest=xev
 alias notepad=xed
 alias notepad2=mousepad
 alias notepad3=gedit
-alias gimp2=digikam
-alias imageeditor=digikam
 alias imageviewer=geeqie
 alias imageviewer2="feh -r" #mode recursiu
 alias findduplicateimages=czkawka
