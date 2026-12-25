@@ -73,7 +73,8 @@
 #   RUSTFLAGS to link with lld, and gcc is the C linker rustc calls.
 # ykman OATH needs the pcscd service running.
 # Personal scripts (~/.scripts, ~/canethings): PTCUtilities.sh, cascos.sh,
-#   pinganillosCasa.sh, claude_usage.py, toggle_ledvance_plug.py, toggle_shelly_plug.py
+#   pinganillosCasa.sh, claude_usage.py, toggle_ledvance_plug.py, toggle_shelly_plug.py,
+#   setBrightness.sh
 # =============================================================================
 
 ard() {
@@ -282,7 +283,7 @@ alias ip2geo=geoiplookup
 alias citraLog="cat ~/.local/share/citra-emu/log/citra_log.txt"
 alias citraLogDir=~/.local/share/citra-emu/log/
 alias citraDir=~/.local/share/citra-emu/
-alias brilloBenq="ddcutil --bus 4 setvcp 0x10 > /dev/null"
+alias brilloBenq="setBrightness.sh 4" #retries until the monitor reports the new value
 alias benqvga="ddcutil --bus 4 setvcp 0x60 0x1 > /dev/null"
 alias benqhdmi="ddcutil --bus 4 setvcp 0x60 0x11 > /dev/null"
 alias benqhdmi2="ddcutil --bus 4 setvcp 0x60 0x12 > /dev/null"
