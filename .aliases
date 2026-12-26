@@ -172,13 +172,13 @@ git() {
     fi
 }
 
-function mountTemp(){
+mountTemp(){
     device="$1"
     shift
     sudo mount "$device" /mnt/temp "$@"
 }
 
-function hex2string () {
+hex2string () {
   if [ "$#" -eq 0 ]; then
     while read line
     do
@@ -475,8 +475,7 @@ _iddev() {
 }
 compdef _iddev iddev
 # watchIddev [secs]: rerun iddev every secs (default 5). watch can't run it: it uses sh -c, which has no zsh functions.
-# The 'function' keyword keeps a re-source working in shells that still have the old watchIddev alias.
-function watchIddev {
+watchIddev() {
 	while :; do clear; iddev; sleep ${1:-5}; done
 }
 
