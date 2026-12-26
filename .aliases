@@ -52,13 +52,13 @@ path() {
 	echo $PATH | sed 's/:/\n/g'
 }
 
-function mountTemp(){
+mountTemp(){
     device="$1"
     shift
     sudo mount "$device" /mnt/temp "$@"
 }
 
-function hex2string () {
+hex2string () {
   if [ "$#" -eq 0 ]; then
     while read line
     do
