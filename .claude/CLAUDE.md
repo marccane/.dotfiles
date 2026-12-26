@@ -23,6 +23,24 @@ Do not push. Pushing stays an explicit request, so there is a review point befor
 
 This applies to work that is complete and verified. Nothing half-finished gets committed, and what was committed is always reported.
 
+## Session notes
+
+Put small standalone markdown write-ups from a session in `~/txts/ai_mds/`. These are notes worth keeping, such as how something was fixed, how a setup works, or a recipe. Not the scratchpad, and not a file inside an unrelated repo.
+- Match the existing notes there: English, a `# Title`, short sections, commands in code blocks, a descriptive snake_case filename.
+- This is for short context/session notes only. Documentation that belongs to a project goes in that project.
+- `~/txts` is not a git repo on this machine, so there is nothing to commit.
+
+## Markdown
+
+The user reads Markdown in Okular, which renders it with the discount library. Discount is stricter than GitHub, so in every Markdown file you write:
+
+- Leave a blank line before a list, unless it comes right after a heading. A list straight after a paragraph or a bold label line (`**Problems**`) is joined into that paragraph as plain text, with no line breaks between the points.
+- Leave two blank lines after a closing code fence before the next block. With only one, discount pulls the following list or table into the code block's paragraph.
+- Separate lines that are separate statements (e.g. `**Source:** …` then `**Status:** …`) with a blank line: consecutive lines join into one paragraph.
+- Sub-items indented by two spaces render as nested lists.
+
+To check a file close to how Okular shows it, render it with discount's CLI: `markdown -f fencedcode,githubtags,autolink FILE.md`. A list that didn't render shows up as `- ` lines inside a `<p>`.
+
 ## Shell aliases and zsh quirks
 
 The Bash tool runs **zsh** with the user's aliases and functions loaded: about 400 aliases from the `~/.aliases*` files (split by tier, see the top of `~/.aliases`) and the oh-my-zsh git plugin. Bypass any alias with `command X` or `\X`. Audited on this machine 2026-11-02.
