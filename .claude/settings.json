@@ -1,9 +1,10 @@
 {
-  "cleanupPeriodDays": 36500,
+  "cleanupPeriodDays": 365250,
   "permissions": {
     "allow": [
       "Read(/tmp/**)",
       "Edit(/tmp/**)",
+      "Write(/tmp/**)",
       "WebFetch",
       "WebSearch",
       "Read",
@@ -55,9 +56,13 @@
       "Bash(python3 --version)",
       "Bash(node --version)"
     ],
-    "defaultMode": "acceptEdits"
+    "defaultMode": "auto"
   },
   "model": "opus",
+  "skillOverrides": {
+    "anthropic-skills:computer-use": "off",
+    "anthropic-skills:built-in-browser": "off"
+  },
   "hooks": {
     "Stop": [
       {
@@ -87,7 +92,8 @@
     "command": "printf '\\033[0m%*s\\n' $((${COLUMNS:-80} - 4)) \"$(jq -r '\"\\(.model.display_name) | \\(((.context_window.current_usage // {}) | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)) / 1000 | round)k / \\((.context_window.context_window_size // 0) / 1000 | round)k (\\(.context_window.used_percentage // 0 | round)%)\"')\""
   },
   "enabledPlugins": {
-    "clangd-lsp@claude-plugins-official": true
+    "clangd-lsp@claude-plugins-official": true,
+    "rust-analyzer-lsp@claude-plugins-official": true
   },
   "effortLevel": "xhigh",
   "modelSettings": {
