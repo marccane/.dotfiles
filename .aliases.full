@@ -62,6 +62,7 @@
 #| picocom (uartTag, uartC6)                | picocom        | picocom         |
 #| cargo (kennyLabelMaker)                  | rustup gcc lld | rustup gcc lld  |
 #| ykman (otpHetznerYubikeyPersonal)        | yubikey-manager pcsclite ccid | yubikey-manager pcscd |
+#| opencode, bwrap, pasta, ip (opencode)    | opencode bubblewrap passt iproute2 | bubblewrap passt iproute2 |
 #
 # equalizer: easyeffects needs PipeWire, qpaeq needs PulseAudio. The arch column
 #   has qpaeq (what archtorre had installed), the debian one easyeffects (portege
@@ -73,7 +74,7 @@
 # ykman OATH needs the pcscd service running.
 # Personal scripts (~/.scripts, ~/canethings): PTCUtilities.sh, cascos.sh,
 #   pinganillosCasa.sh, claude_usage.py, toggle_ledvance_plug.py, toggle_shelly_plug.py,
-#   setBrightness.sh
+#   setBrightness.sh, ocbox
 # =============================================================================
 
 ard() {
@@ -306,6 +307,7 @@ alias claudeTelegramNotificationsEnable="echo 1 > ~/.claude/telegram_notificatio
 alias claudeTelegramNotificationsDisable="echo 0 > ~/.claude/telegram_notifications_enabled && echo 'Claude Telegram notifications disabled'"
 alias claudeCodeChatRegenerate="python ~/repos/code-chat-viewer/scripts/manager.py"
 alias claudeCodeChatOpen="firefox ~/.CodeChatViewer/CCV-Dashboard.html"
+alias opencode=ocbox #sandboxed: only sees the current folder (~/.ocbox from ~). The real one, also for `service` and `upgrade`: \opencode
 alias tl=toggle_ledvance_plug.py
 alias ts=toggle_shelly_plug.py
 alias uartTag="picocom /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0 --baud 76800"
