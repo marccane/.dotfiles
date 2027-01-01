@@ -56,7 +56,7 @@ The Bash tool runs **zsh** with the user's aliases and functions loaded: about 4
 - A `git` function makes `git clone` always add `--recursive`. `history=omz_history`.
 - Short names that are commands:
   - `_='sudo '` — never use.
-  - `please=sudo`, `c=cat`, `g=git`, `py=python`, `sl=ls`, `rd=rmdir`, `code=codium`.
+  - `please=sudo`, `g=git`, `py=python`, `sl=ls`, `rd=rmdir`, `code=codium`.
   - `1`..`9` run `cd -N`, and `-` runs `cd -`.
   - `autocd` is on: a bare directory name typed as a command cds into it.
 
