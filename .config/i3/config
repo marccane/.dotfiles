@@ -293,6 +293,7 @@ exec --no-startup-id xset s 600
 #exec_always --no-startup-id ff-theme-util
 #exec_always --no-startup-id fix_xcursor
 exec_always --no-startup-id /$HOME/.config/polybar/i3wmthemer_bar_launch.sh
+exec --no-startup-id /usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1
 
 #bar { status_command i3status }
 
