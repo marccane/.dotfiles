@@ -49,7 +49,6 @@
 #| ddcutil (brillo*, benq*, fixbrillo)      | ddcutil        | ddcutil         |
 #| bluetoothctl (cascos, btdisconnect)      | bluez-utils    | bluez           |
 #| ifconfig (networkUsage)                  | net-tools      | net-tools       |
-#| ftp (androidFtp)                         | inetutils      | inetutils-ftp   |
 #| flatpak (flatpakPackageSizes)            | flatpak        | flatpak         |
 #| nmap (localdevices)                      | nmap           | nmap            |
 #| virsh (fixKvmNetwork)                    | libvirt        | libvirt-clients |
@@ -59,9 +58,8 @@
 #| tesseract (ocrCatala, ocrEnglish)        | tesseract tesseract-data-cat tesseract-data-eng | tesseract-ocr tesseract-ocr-cat tesseract-ocr-eng |
 #| arduino-cli (ard)                        | arduino-cli    | -               |
 #| markdown2pdf (md2pdf)                    | aur:markdown2pdf | -             |
-#| picocom (uartTag, uartC6)                | picocom        | picocom         |
+#| picocom (uartTag)                        | picocom        | picocom         |
 #| cargo (kennyLabelMaker)                  | rustup gcc lld | rustup gcc lld  |
-#| ykman (otpHetznerYubikeyPersonal)        | yubikey-manager pcsclite ccid | yubikey-manager pcscd |
 #| opencode, bwrap, pasta, ip (opencode)    | opencode bubblewrap passt iproute2 | bubblewrap passt iproute2 |
 #
 # equalizer: easyeffects needs PipeWire, qpaeq needs PulseAudio. The arch column
@@ -71,7 +69,6 @@
 #   aren't packaged anywhere anymore. vncdo on Arch: pip install vncdotool.
 # cargo: after installing rustup, run `rustup default stable`. ~/.zshrc sets
 #   RUSTFLAGS to link with lld, and gcc is the C linker rustc calls.
-# ykman OATH needs the pcscd service running.
 # Personal scripts (~/.scripts, ~/canethings): PTCUtilities.sh, cascos.sh,
 #   pinganillosCasa.sh, claude_usage.py, toggle_ledvance_plug.py, toggle_shelly_plug.py,
 #   setBrightness.sh, ocbox
@@ -81,7 +78,7 @@ ard() {
 	arduino-cli compile --fqbn arduino:avr:uno --upload --port /dev/ttyACM0 *.ino
 }
 
-claudeUsageWatch() {  # no arg lists orgs; pass name substring to select (e.g. personal, troax)
+claudeUsageWatch() {  # no arg lists orgs; pass name substring to select (e.g. personal, work)
 	watch -c -n 240 "claude_usage.py${1:+ $1}";
 }
 
@@ -293,7 +290,6 @@ alias pinganillosCasa="pinganillosCasa.sh"
 alias cascosdisconnect="bluetoothctl disconnect"
 alias btdisconnect="bluetoothctl disconnect"
 alias networkUsage="watch -n1 ifconfig enp33s0"
-alias androidFtp="ftp android@192.168.1.245 -p 2221"
 alias flatpakPackageSizes="flatpak list --columns=size,name|sort -g"
 alias localdevices="nmap -sn 192.168.1.1/24 | grep -o '[0-9]\?[0-9]\?[0-9]\.[0-9]\?[0-9]\?[0-9]\.[0-9]\?[0-9]\?[0-9]\.[0-9]\?[0-9]\?[0-9]'"
 alias fakebeep="_alarm 1000 400 >/dev/null"
@@ -312,6 +308,4 @@ alias opencode_unsandboxed="command opencode" #the real one, also for `service`,
 alias tl=toggle_ledvance_plug.py
 alias ts=toggle_shelly_plug.py
 alias uartTag="picocom /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0 --baud 76800"
-alias uartC6="picocom /dev/serial/by-id/usb-Espressif_USB_JTAG_serial_debug_unit_98:A3:16:96:A5:BC-if00 --baud 115200"
 alias kennyLabelMaker="cargo run --manifest-path ~/projects/KennyLabelMakerZpl/Cargo.toml --bin kenny-label-maker"
-alias otpHetznerYubikeyPersonal="ykman oath accounts code Hetzner"
