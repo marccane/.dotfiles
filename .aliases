@@ -18,7 +18,7 @@ brilloPantalles(){
 	modprobe i2c-dev && bash -c "ddcutil -d 3 setvcp 0x10 $1 && ddcutil -d 1 setvcp 0x10 $1 && ddcutil -d 2 setvcp 0x10 $1"
 }
 
-claudeUsageWatch() {  # no arg lists orgs; pass name substring to select (e.g. personal, troax)
+claudeUsageWatch() {  # no arg lists orgs; pass name substring to select (e.g. personal, work)
 	watch -c -n 180 "claude_usage.py${1:+ $1}";
 }
 
@@ -639,7 +639,6 @@ alias nanowrap="nano -S"
 alias cascos="cascos.sh" #cascos.sh is a bash script which does "bluetoothctl connect XX:XX:XX:XX:XX:XX". Startbt is not necessary anymore as i configured the bluetooth service to autostart
 alias btdisconnect="bluetoothctl disconnect"
 alias networkUsage="watch -n1 ifconfig enp33s0"
-alias androidFtp="ftp android@192.168.1.245 -p 2221"
 alias flatpakPackageSizes="flatpak list --columns=size,name|sort -g"
 alias mountNtfsWritePermissionsAllUsers="sudo mount -o user,umask=0000"
 alias mountFatWritePermissionsAllUsers="sudo mount -o user,umask=0000"
@@ -648,7 +647,6 @@ alias umountTemp="sudo umount /mnt/temp"
 alias utemp=umountTemp
 alias localdevices="nmap -sn 192.168.1.1/24 | grep -o '[0-9]\?[0-9]\?[0-9]\.[0-9]\?[0-9]\?[0-9]\.[0-9]\?[0-9]\?[0-9]\.[0-9]\?[0-9]\?[0-9]'"
 alias fakebeep="_alarm 900 1.5 >/dev/null" #Frequency in MHz, time in seconds
-alias calendar="pdf /home/markus/Pictures/calendars/Calendari_Girona_2026_Claitec.pdf"
 alias gits="git status"
 alias gitb="git branch | cat"
 alias gitc="git checkout"
@@ -675,11 +673,9 @@ alias claudeCodeChatOpen="firefox ~/.CodeChatViewer/CCV-Dashboard.html"
 alias dangerousClaude="claude --dangerously-skip-permissions"
 alias histfileView="awk 'match(\$0,/^: [0-9]+:[0-9]+;/){ split(substr(\$0,3,RLENGTH-3),a,\":\"); printf \": %s:%s;%s\n\", strftime(\"%d/%m/%y %H:%M\",a[1]), a[2], substr(\$0,RLENGTH+1) }' ~/.histfile | less"
 alias claudeResumeLatestSession="claudeResume 1"
-alias servoInfiniteGoto='while true; do angle=$(( (RANDOM % 73) * 5 )); echo "goto $angle" | servoctl 192.168.26.49; echo "##########\nGOTO $angle\n##########"; sleep 9; done'
 alias pio="~/.platformio/penv/bin/pio "
 alias canopeneditor="mono ~/.local/bin/CANopenEditor/net481/EDSEditor.exe"
 alias stm32cubeprogrammer="~/.STMicroelectronics/STM32Cube/STM32CubeProgrammer/bin/STM32CubeProgrammer"
-alias stophdd="sudo /usr/bin/hdparm -y /dev/disk/by-id/ata-ST1000DX001-1NS162_Z4YD1Z1Z"
 
 # Unified build wrapper: real make when there is a Makefile, otherwise the
 # project's own build (pio / cmake / CreateTarget). See ~/.scripts/make.
