@@ -6,7 +6,7 @@ Never execute commands with `sudo`. If a command requires elevated privileges, t
 
 ## Firewall (nftables, ArchTorre)
 
-This machine drops incoming connections by default. `/etc/nftables.conf` (table `inet filter`, input `policy drop`) allows only ssh, loopback, ICMP and established/related traffic. Anything else from another host is rejected as admin-prohibited or times out. Localhost always works, so a server that answers `curl localhost` and fails from the phone/LAN/another box is the firewall, not the app. Outbound is unrestricted; forward is `policy drop` (matters for VMs/containers/IP forwarding).
+This machine drops incoming connections by default. `/etc/nftables.conf` (table `inet filter`, input `policy drop`) allows only ssh, mDNS (UDP 5353), loopback, ICMP and established/related traffic. Anything else from another host is rejected as admin-prohibited or times out. Localhost always works, so a server that answers `curl localhost` and fails from the phone/LAN/another box is the firewall, not the app. Outbound is unrestricted; forward is `policy drop` (matters for VMs/containers/IP forwarding).
 
 - Whenever a task needs an inbound connection from another host (dev server tested from another device, LAN service, reverse shell/callback, UDP discovery…), give the user the rule to open that port up front, before any debugging. `nft` needs root, so per the sudo rule the user runs it:
   - Temporary: `sudo nft insert rule inet filter input tcp dport <PORT> accept comment "<why>"` (`udp dport` for UDP). Use `insert`, not `add`: `add` appends after the reject rule and has no effect.
